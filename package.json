@@ -1,0 +1,17 @@
+{
+  "name": "the-sleeping-guardian",
+  "version": "1.0.0",
+  "description": "The Sleeping Guardian — A Hand-Painted 3D Sky-Hill Fairy Tale with Three.js and Procedural Audio",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
