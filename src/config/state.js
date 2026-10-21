@@ -22,7 +22,7 @@ export const STATE = {
   currentRegion: 'The Sunlit Hilltop',
   weatherIndex: 0,
   sensitivity: 1.0,
-  fov: 65,
+  fov: 58,
   invertY: false,
   reducedMotion: false,
   forceTouchUI: false,

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './styles/main.css';
 
-import { canvas, renderer, scene, camera, sunLight } from './core/renderer.js';
+import { canvas, renderer, scene, camera, sunLight, composer, updateAdaptiveDPR } from './core/renderer.js';
 import { AudioEngine } from './core/audio.js';
 import { player, syncPlayerCamera, updatePlayerPhysics, detectCurrentWorldRegion, toggleGlider } from './core/physics.js';
 import { initControls, registerControlHandlers } from './core/controls.js';
@@ -143,7 +143,7 @@ export function handleSelectGameEnding(code) {
 }
 
 export function handleCapturePostcard() {
-  capturePostcardCore(renderer, scene, camera, canvas);
+  capturePostcardCore(renderer, scene, camera, canvas, composer);
 }
 
 export function handleCycleWeather() {
@@ -160,6 +160,8 @@ export function handleSaveProgress(silent = false) {
 
 // Bind to window for HTML inline listeners
 Object.assign(window, {
+  renderer,
+  composer,
   startGameFromTitle,
   startNewGameFromTitle,
   loadGameProgress: () => handleLoadGame(true),
@@ -219,7 +221,10 @@ function animate() {
     camera.rotation.set(-0.11, orbitAngle, 0, 'YXZ');
   }
 
-  renderer.render(scene, camera);
+  // Reset render metrics per frame, then render via post-processing composer
+  renderer.info.reset();
+  composer.render(dt);
+  updateAdaptiveDPR(dt);
 }
 
 window.addEventListener('DOMContentLoaded', () => {

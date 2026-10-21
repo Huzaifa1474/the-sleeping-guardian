@@ -15,8 +15,12 @@ export function togglePhotoMode() {
   if (photoBarEl) photoBarEl.classList.toggle('hidden', !STATE.photoMode);
 }
 
-export function capturePostcardScreenshot(renderer, scene, camera, canvas) {
-  renderer.render(scene, camera);
+export function capturePostcardScreenshot(renderer, scene, camera, canvas, composer) {
+  if (composer) {
+    composer.render(0.016);
+  } else {
+    renderer.render(scene, camera);
+  }
   const link = document.createElement('a');
   link.download = `sleeping-guardian-${getPlayerName().toLowerCase()}.png`;
   link.href = canvas.toDataURL('image/png');

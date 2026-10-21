@@ -127,7 +127,7 @@ export function updateSettingsFromUI(camera) {
   const touchUiInput = document.getElementById('setting-touch-ui');
 
   if (sensInput) STATE.sensitivity = parseFloat(sensInput.value) || 1.0;
-  if (fovInput) STATE.fov = parseInt(fovInput.value, 10) || 65;
+  if (fovInput) STATE.fov = parseInt(fovInput.value, 10) || 58;
   if (invYInput) STATE.invertY = invYInput.checked;
   if (redMotInput) STATE.reducedMotion = redMotInput.checked;
   if (touchUiInput) STATE.forceTouchUI = touchUiInput.checked;

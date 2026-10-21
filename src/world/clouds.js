@@ -260,6 +260,32 @@ export function buildVolumetricCloudSea(clusterCount = 480) {
     }
   }
   cloudInstancedMesh.instanceMatrix.needsUpdate = true;
-  cloudInstancedMesh.frustumCulled = false;
+
+  // Compute enclosing bounding sphere so frustum culling remains active safely
+  const tmpMin = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const tmpMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  const instPos = new THREE.Vector3();
+  const instScale = new THREE.Vector3();
+  const instQuat = new THREE.Quaternion();
+
+  for (let i = 0; i < idx; i++) {
+    cloudInstancedMesh.getMatrixAt(i, dummy.matrix);
+    dummy.matrix.decompose(instPos, instQuat, instScale);
+    const maxR = Math.max(instScale.x, instScale.y, instScale.z) * 1.5;
+    tmpMin.x = Math.min(tmpMin.x, instPos.x - maxR);
+    tmpMin.y = Math.min(tmpMin.y, instPos.y - maxR);
+    tmpMin.z = Math.min(tmpMin.z, instPos.z - maxR);
+    tmpMax.x = Math.max(tmpMax.x, instPos.x + maxR);
+    tmpMax.y = Math.max(tmpMax.y, instPos.y + maxR);
+    tmpMax.z = Math.max(tmpMax.z, instPos.z + maxR);
+  }
+  const sphereCenter = new THREE.Vector3(
+    (tmpMin.x + tmpMax.x) * 0.5,
+    (tmpMin.y + tmpMax.y) * 0.5,
+    (tmpMin.z + tmpMax.z) * 0.5
+  );
+  const sphereRadius = sphereCenter.distanceTo(tmpMax);
+  cloudInstancedMesh.geometry.boundingSphere = new THREE.Sphere(sphereCenter, sphereRadius);
+  cloudInstancedMesh.frustumCulled = true;
   scene.add(cloudInstancedMesh);
 }
