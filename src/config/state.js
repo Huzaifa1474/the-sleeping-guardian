@@ -1,4 +1,112 @@
+import { z } from 'zod';
 import { SECRETS, GUARDIAN_MEMORIES } from './constants.js';
+
+export const SAVE_STORAGE_KEY = 'sleeping_guardian_save_v2';
+
+/**
+ * Sanitize player names to strictly avoid storing any PII (emails, phone numbers, HTML scripts)
+ * and clamp within comfortable display bounds.
+ * @param {unknown} name
+ * @returns {string}
+ */
+export function sanitizePlayerName(name) {
+  if (typeof name !== 'string') return 'Aria';
+  let cleaned = name.trim();
+  // Strip email patterns
+  cleaned = cleaned.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '');
+  // Strip sequences of 7+ digits (phone numbers, IDs)
+  cleaned = cleaned.replace(/\b\d{7,}\b/g, '');
+  // Strip HTML tags and dangerous characters
+  cleaned = cleaned.replace(/<[^>]*>/g, '').replace(/[<>{}\\\/]/g, '');
+  // Collapse duplicate whitespace
+  cleaned = cleaned.replace(/\s+/g, ' ').trim();
+  // Limit to max 24 characters
+  if (cleaned.length > 24) cleaned = cleaned.slice(0, 24).trim();
+  return cleaned.length > 0 ? cleaned : 'Aria';
+}
+
+/**
+ * Zod Schema for Save Data (Schema Version 2)
+ */
+export const SaveDataSchema = z.object({
+  schemaVersion: z.literal(2),
+  playerName: z.string().transform(sanitizePlayerName).default('Aria'),
+  chapter: z.number().int().min(1).max(5).default(1),
+  starsFoundCount: z.number().int().min(0).max(20).default(0),
+  guardianAwakened: z.boolean().default(false),
+  foxVisits: z.number().int().min(0).default(0),
+  foxFollowing: z.boolean().default(false),
+  baobabStage: z.number().int().min(0).max(10).default(0),
+  windmillsRepaired: z.number().int().min(0).max(10).default(0),
+  observatoryRepaired: z.boolean().default(false),
+  memoriesFound: z.record(z.string(), z.boolean()).default({}),
+  questsCompleted: z.record(z.string(), z.boolean()).default({}),
+  foundIds: z.array(z.string()).default([])
+});
+
+/**
+ * Migrate unversioned, v1, or legacy save data to Schema Version 2.
+ * @param {unknown} rawObj
+ * @returns {z.infer<typeof SaveDataSchema>}
+ */
+export function migrateSaveData(rawObj) {
+  if (!rawObj || typeof rawObj !== 'object') {
+    throw new Error('Save data is not a valid object');
+  }
+
+  // If already v2 with schemaVersion: 2, parse through schema
+  if (rawObj.schemaVersion === 2) {
+    return SaveDataSchema.parse(rawObj);
+  }
+
+  // Unversioned or v1 save migration
+  const migrated = {
+    schemaVersion: 2,
+    playerName: sanitizePlayerName(typeof rawObj.playerName === 'string' ? rawObj.playerName : 'Aria'),
+    chapter: (typeof rawObj.chapter === 'number' && rawObj.chapter >= 1 && rawObj.chapter <= 5) ? Math.floor(rawObj.chapter) : 1,
+    starsFoundCount: typeof rawObj.starsFoundCount === 'number' ? Math.max(0, Math.floor(rawObj.starsFoundCount)) : 0,
+    guardianAwakened: Boolean(rawObj.guardianAwakened),
+    foxVisits: typeof rawObj.foxVisits === 'number' ? Math.max(0, Math.floor(rawObj.foxVisits)) : 0,
+    foxFollowing: Boolean(rawObj.foxFollowing),
+    baobabStage: typeof rawObj.baobabStage === 'number' ? Math.max(0, Math.floor(rawObj.baobabStage)) : 0,
+    windmillsRepaired: typeof rawObj.windmillsRepaired === 'number' ? Math.max(0, Math.floor(rawObj.windmillsRepaired)) : 0,
+    observatoryRepaired: Boolean(rawObj.observatoryRepaired),
+    memoriesFound: (rawObj.memoriesFound && typeof rawObj.memoriesFound === 'object' && !Array.isArray(rawObj.memoriesFound))
+      ? Object.fromEntries(Object.entries(rawObj.memoriesFound).map(([k, v]) => [k, Boolean(v)]))
+      : {},
+    questsCompleted: (rawObj.questsCompleted && typeof rawObj.questsCompleted === 'object' && !Array.isArray(rawObj.questsCompleted))
+      ? Object.fromEntries(Object.entries(rawObj.questsCompleted).map(([k, v]) => [k, Boolean(v)]))
+      : {},
+    foundIds: Array.isArray(rawObj.foundIds) ? rawObj.foundIds.filter(id => typeof id === 'string') : []
+  };
+
+  return SaveDataSchema.parse(migrated);
+}
+
+/**
+ * Handle a corrupt save: backup to a timestamped key, reset game state, and notify the user.
+ */
+export function backupAndResetCorruptedSave(rawContent, reason, showToastCallback, onLoadedCallback, fromTitle) {
+  const timestamp = Date.now();
+  const backupKey = `${SAVE_STORAGE_KEY}.corrupt.${timestamp}`;
+  try {
+    localStorage.setItem(backupKey, typeof rawContent === 'string' ? rawContent : JSON.stringify(rawContent));
+    localStorage.removeItem(SAVE_STORAGE_KEY);
+    console.warn(`[Save] Corrupt save file detected (${reason}). Backed up to "${backupKey}".`);
+  } catch (e) {
+    console.warn('[Save] Could not write corrupt backup to localStorage', e);
+  }
+
+  resetGameState();
+
+  if (showToastCallback) {
+    showToastCallback('⚠️ Save file was damaged and backed up. Starting a fresh journey.');
+  }
+
+  if (onLoadedCallback) {
+    onLoadedCallback(false);
+  }
+}
 
 export const STATE = {
   started: false,
@@ -34,7 +142,7 @@ export const STATE = {
 };
 
 export function getPlayerName() {
-  const cleaned = (STATE.playerName || 'Traveler').trim();
+  const cleaned = sanitizePlayerName(STATE.playerName);
   return cleaned.length > 0 ? cleaned : 'Traveler';
 }
 
@@ -50,8 +158,9 @@ export function unlockGuardianMemory(memId, showToastCallback) {
 
 export function saveGameProgress(showToastCallback, silent = false) {
   try {
-    const data = {
-      playerName: STATE.playerName,
+    const rawData = {
+      schemaVersion: 2,
+      playerName: sanitizePlayerName(STATE.playerName),
       chapter: STATE.chapter,
       starsFoundCount: STATE.starsFoundCount,
       guardianAwakened: STATE.guardianAwakened,
@@ -64,7 +173,8 @@ export function saveGameProgress(showToastCallback, silent = false) {
       questsCompleted: STATE.questsCompleted,
       foundIds: SECRETS.filter(s => s.found).map(s => s.id)
     };
-    localStorage.setItem('sleeping_guardian_save_v2', JSON.stringify(data));
+    const validated = SaveDataSchema.parse(rawData);
+    localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(validated));
     if (!silent && showToastCallback) {
       showToastCallback('💾 Journey saved above the clouds!');
     }
@@ -74,36 +184,65 @@ export function saveGameProgress(showToastCallback, silent = false) {
 }
 
 export function loadGameProgress(onLoadedCallback, showToastCallback, fromTitle = false) {
+  let raw = null;
   try {
-    const raw = localStorage.getItem('sleeping_guardian_save_v2');
+    raw = localStorage.getItem(SAVE_STORAGE_KEY);
+    // Backward compatibility with older keys if present
     if (!raw) {
-      if (fromTitle && onLoadedCallback) onLoadedCallback(false);
-      return;
-    }
-    const data = JSON.parse(raw);
-    STATE.playerName = data.playerName || 'Aria';
-    STATE.chapter = data.chapter || 1;
-    STATE.starsFoundCount = data.starsFoundCount || 0;
-    STATE.guardianAwakened = !!data.guardianAwakened;
-    STATE.foxVisits = data.foxVisits || 0;
-    STATE.foxFollowing = !!data.foxFollowing;
-    STATE.baobabStage = data.baobabStage || 0;
-    STATE.windmillsRepaired = data.windmillsRepaired || 0;
-    STATE.observatoryRepaired = !!data.observatoryRepaired;
-    STATE.memoriesFound = data.memoriesFound || {};
-    STATE.questsCompleted = data.questsCompleted || {};
-    const foundSet = new Set(data.foundIds || []);
-    SECRETS.forEach(s => { s.found = foundSet.has(s.id); });
-
-    if (showToastCallback) {
-      showToastCallback(`Welcome back to the hill, ${getPlayerName()}!`);
-    }
-    if (fromTitle && onLoadedCallback) {
-      onLoadedCallback(true);
+      raw = localStorage.getItem('sleeping_guardian_save_v1') || localStorage.getItem('sleeping_guardian_save');
     }
   } catch (e) {
-    console.warn('Could not load progress from localStorage', e);
-    if (fromTitle && onLoadedCallback) onLoadedCallback(false);
+    console.warn('Could not read save from localStorage', e);
+    if (onLoadedCallback) onLoadedCallback(false);
+    return;
+  }
+
+  if (!raw) {
+    if (onLoadedCallback) onLoadedCallback(false);
+    return;
+  }
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (parseErr) {
+    backupAndResetCorruptedSave(raw, 'Invalid JSON syntax', showToastCallback, onLoadedCallback, fromTitle);
+    return;
+  }
+
+  let validated = null;
+  try {
+    validated = migrateSaveData(parsed);
+  } catch (schemaErr) {
+    backupAndResetCorruptedSave(raw, schemaErr.message, showToastCallback, onLoadedCallback, fromTitle);
+    return;
+  }
+
+  STATE.playerName = validated.playerName;
+  STATE.chapter = validated.chapter;
+  STATE.starsFoundCount = validated.starsFoundCount;
+  STATE.guardianAwakened = !!validated.guardianAwakened;
+  STATE.foxVisits = validated.foxVisits;
+  STATE.foxFollowing = !!validated.foxFollowing;
+  STATE.baobabStage = validated.baobabStage;
+  STATE.windmillsRepaired = validated.windmillsRepaired;
+  STATE.observatoryRepaired = !!validated.observatoryRepaired;
+  STATE.memoriesFound = validated.memoriesFound || {};
+  STATE.questsCompleted = validated.questsCompleted || {};
+
+  const foundSet = new Set(validated.foundIds || []);
+  SECRETS.forEach(s => { s.found = foundSet.has(s.id); });
+
+  // Update localStorage to canonical v2 schema
+  try {
+    localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(validated));
+  } catch (e) {}
+
+  if (showToastCallback) {
+    showToastCallback(`Welcome back to the hill, ${getPlayerName()}!`);
+  }
+  if (onLoadedCallback) {
+    onLoadedCallback(true);
   }
 }
 

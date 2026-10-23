@@ -43,7 +43,7 @@ export function updateGrassTrail(dt, playerPos) {
 
 // Builds a lush 2-blade V-angled grass tuft per instance with 3D cross-normals so blades never look paper-thin
 export function createCurvedBladeGeometry() {
-  const segments = 6;
+  const segments = 4;
   const positions = [];
   const normals = [];
   const uvs = [];
@@ -356,8 +356,8 @@ export function buildGrassAndFlowers(bladeCount = 48000, flowerCount = 2200) {
   grassMesh.frustumCulled = false;
   scene.add(grassMesh);
 
-  // Multi-petalled wildflower blossoms nestled in the grass
-  const blossomGeo = new THREE.DodecahedronGeometry(0.115, 1);
+  // Multi-petalled wildflower blossoms nestled in the grass (detail 1 icosahedron provides soft petal lobes)
+  const blossomGeo = new THREE.IcosahedronGeometry(0.12, 1);
   blossomGeo.scale(1.38, 0.56, 1.38);
   const blossomMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   wildflowerInstancedMesh = new THREE.InstancedMesh(blossomGeo, blossomMat, flowerPositions.length);

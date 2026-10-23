@@ -61,6 +61,22 @@ export function resumeGame() {
   if (modal) modal.classList.add('hidden');
 }
 
+export const QUALITY_STORAGE_KEY = 'sleeping_guardian_quality_preset';
+
+export function updateQualityUI(preset) {
+  const presets = ['low', 'medium', 'high', 'ultra'];
+  presets.forEach((p) => {
+    const btn = document.getElementById(`quality-btn-${p}`);
+    if (btn) {
+      if (p === preset) {
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-amber-400/25 border border-amber-300/40 text-xs text-amber-100 cursor-pointer font-semibold';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer';
+      }
+    }
+  });
+}
+
 export function switchPauseTab(tabName) {
   ['journal', 'memories', 'map', 'settings'].forEach((t) => {
     const tabEl = document.getElementById(`pause-tab-${t}`);
@@ -72,6 +88,13 @@ export function switchPauseTab(tabName) {
         : 'px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 border border-white/10 cursor-pointer';
     }
   });
+  if (tabName === 'settings') {
+    let current = 'high';
+    try {
+      current = localStorage.getItem(QUALITY_STORAGE_KEY) || 'high';
+    } catch (e) {}
+    updateQualityUI(current);
+  }
 }
 
 export function fastTravelToRegion(target, player, syncCameraFn, detectRegionFn) {
@@ -102,7 +125,15 @@ export function returnToSummit(player, syncCameraFn, detectRegionFn) {
   fastTravelToRegion('hilltop', player, syncCameraFn, detectRegionFn);
 }
 
-export function applyQualityPreset(preset) {
+export function applyQualityPreset(preset, persist = true, showNotification = true) {
+  if (persist) {
+    try {
+      localStorage.setItem(QUALITY_STORAGE_KEY, preset);
+    } catch (e) {
+      console.warn('Could not save quality preset to localStorage', e);
+    }
+  }
+
   if (preset === 'low') {
     buildGrassAndFlowers(20000, 800);
     buildVolumetricCloudSea(260);
@@ -111,12 +142,17 @@ export function applyQualityPreset(preset) {
     buildVolumetricCloudSea(360);
   } else if (preset === 'high') {
     buildGrassAndFlowers(48000, 2200);
-    buildVolumetricCloudSea(480);
+    buildVolumetricCloudSea(560);
   } else {
     buildGrassAndFlowers(72000, 3200);
     buildVolumetricCloudSea(620);
   }
-  showToast(`Graphics preset set to ${preset.toUpperCase()}`);
+
+  updateQualityUI(preset);
+
+  if (showNotification) {
+    showToast(`Graphics preset set to ${preset.toUpperCase()}`);
+  }
 }
 
 export function updateSettingsFromUI(camera) {

@@ -163,14 +163,24 @@ export function createVolumetricCumulusMaterial() {
   });
 }
 
-export function buildVolumetricCloudSea(clusterCount = 480) {
-  if (cloudInstancedMesh) {
+export let cloudChunks = [];
+
+export function buildVolumetricCloudSea(clusterCount = 560) {
+  if (cloudChunks.length > 0) {
+    cloudChunks.forEach((mesh) => {
+      scene.remove(mesh);
+      mesh.geometry.dispose();
+    });
+    cloudChunks = [];
+    cloudInstancedMesh = null;
+  } else if (cloudInstancedMesh) {
     scene.remove(cloudInstancedMesh);
     cloudInstancedMesh.geometry.dispose();
+    cloudInstancedMesh = null;
   }
 
-  // Higher subdivision icosahedron so 3D FBM vertex displacement creates crisp cauliflower domes
-  const puffGeo = new THREE.IcosahedronGeometry(1, 4);
+  // Detail 3 icosahedron (320 tris in Three r160, 1,280 without indexing) preserves cauliflower domes
+  const puffGeo = new THREE.IcosahedronGeometry(1, 3);
   const puffMat = createVolumetricCumulusMaterial();
 
   // Structured 7-lobe cumulus anatomy per cluster: wide flat base + mid billows + towering crown florets
@@ -185,11 +195,11 @@ export function buildVolumetricCloudSea(clusterCount = 480) {
   ];
 
   const lobesPerCluster = lobeTemplate.length;
-  const totalPuffs = clusterCount * lobesPerCluster;
-  cloudInstancedMesh = new THREE.InstancedMesh(puffGeo, puffMat, totalPuffs);
+  const NUM_CHUNKS = 8;
+  const chunkMatrices = Array.from({ length: NUM_CHUNKS }, () => []);
+  const chunkBounds = Array.from({ length: NUM_CHUNKS }, () => []);
 
   const dummy = new THREE.Object3D();
-  let idx = 0;
 
   for (let c = 0; c < clusterCount; c++) {
     const ringBand = c / clusterCount;
@@ -234,6 +244,16 @@ export function buildVolumetricCloudSea(clusterCount = 480) {
     const cosY = Math.cos(clusterYaw);
     const sinY = Math.sin(clusterYaw);
 
+    // 8 Spatial Chunks: 2 Inner (r < 110: South / North) + 6 Outer Angular Sectors (r >= 110)
+    let chunkIdx = 0;
+    if (radius < 110) {
+      chunkIdx = cz > 0 ? 0 : 1;
+    } else {
+      const normA = (Math.atan2(cz, cx) + 2 * Math.PI) % (2 * Math.PI);
+      const sector = Math.floor((normA / (2 * Math.PI)) * 6) % 6;
+      chunkIdx = 2 + sector;
+    }
+
     for (let l = 0; l < lobesPerCluster; l++) {
       const lt = lobeTemplate[l];
       const jx = lt.ox + (Math.random() - 0.5) * 0.16;
@@ -245,47 +265,73 @@ export function buildVolumetricCloudSea(clusterCount = 480) {
       const ry = jy * scaleMult;
 
       dummy.position.set(cx + rx, baseY + ry, cz + rz);
-      dummy.scale.set(
-        lt.sx * scaleMult * (0.92 + Math.random() * 0.16),
-        lt.sy * scaleMult * (0.92 + Math.random() * 0.16),
-        lt.sz * scaleMult * (0.92 + Math.random() * 0.16)
-      );
+      const sx = lt.sx * scaleMult * (0.92 + Math.random() * 0.16);
+      const sy = lt.sy * scaleMult * (0.92 + Math.random() * 0.16);
+      const sz = lt.sz * scaleMult * (0.92 + Math.random() * 0.16);
+      dummy.scale.set(sx, sy, sz);
       dummy.rotation.set(
         (Math.random() - 0.5) * 0.35,
         clusterYaw + l * 0.6,
         (Math.random() - 0.5) * 0.35
       );
       dummy.updateMatrix();
-      cloudInstancedMesh.setMatrixAt(idx++, dummy.matrix);
+
+      chunkMatrices[chunkIdx].push(dummy.matrix.clone());
+      const maxR = Math.max(sx, sy, sz) * 1.5 + 2.0;
+      chunkBounds[chunkIdx].push({ pos: dummy.position.clone(), maxR });
     }
   }
-  cloudInstancedMesh.instanceMatrix.needsUpdate = true;
 
-  // Compute enclosing bounding sphere so frustum culling remains active safely
-  const tmpMin = new THREE.Vector3(Infinity, Infinity, Infinity);
-  const tmpMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-  const instPos = new THREE.Vector3();
-  const instScale = new THREE.Vector3();
-  const instQuat = new THREE.Quaternion();
+  // Build each spatial chunk with its own cloned geometry & separate accurate bounding sphere
+  for (let k = 0; k < NUM_CHUNKS; k++) {
+    const puffCount = chunkMatrices[k].length;
+    if (puffCount === 0) continue;
 
-  for (let i = 0; i < idx; i++) {
-    cloudInstancedMesh.getMatrixAt(i, dummy.matrix);
-    dummy.matrix.decompose(instPos, instQuat, instScale);
-    const maxR = Math.max(instScale.x, instScale.y, instScale.z) * 1.5;
-    tmpMin.x = Math.min(tmpMin.x, instPos.x - maxR);
-    tmpMin.y = Math.min(tmpMin.y, instPos.y - maxR);
-    tmpMin.z = Math.min(tmpMin.z, instPos.z - maxR);
-    tmpMax.x = Math.max(tmpMax.x, instPos.x + maxR);
-    tmpMax.y = Math.max(tmpMax.y, instPos.y + maxR);
-    tmpMax.z = Math.max(tmpMax.z, instPos.z + maxR);
+    const chunkGeo = puffGeo.clone();
+    const chunkMesh = new THREE.InstancedMesh(chunkGeo, puffMat, puffCount);
+
+    for (let i = 0; i < puffCount; i++) {
+      chunkMesh.setMatrixAt(i, chunkMatrices[k][i]);
+    }
+    chunkMesh.instanceMatrix.needsUpdate = true;
+
+    // Compute tight enclosing bounding sphere so frustum culling actually removes off-screen chunks
+    const box = new THREE.Box3();
+    chunkBounds[k].forEach((b) => {
+      box.expandByPoint(new THREE.Vector3(b.pos.x - b.maxR, b.pos.y - b.maxR, b.pos.z - b.maxR));
+      box.expandByPoint(new THREE.Vector3(b.pos.x + b.maxR, b.pos.y + b.maxR, b.pos.z + b.maxR));
+    });
+    const sphereCenter = new THREE.Vector3();
+    box.getCenter(sphereCenter);
+
+    for (let iter = 0; iter < 4; iter++) {
+      let maxDist = 0;
+      let furthest = chunkBounds[k][0];
+      chunkBounds[k].forEach((b) => {
+        const d = sphereCenter.distanceTo(b.pos) + b.maxR;
+        if (d > maxDist) {
+          maxDist = d;
+          furthest = b;
+        }
+      });
+      const dir = new THREE.Vector3().subVectors(furthest.pos, sphereCenter);
+      if (dir.length() > 0.01) {
+        sphereCenter.addScaledVector(dir, 0.15);
+      }
+    }
+
+    let finalRadius = 0;
+    chunkBounds[k].forEach((b) => {
+      const d = sphereCenter.distanceTo(b.pos) + b.maxR;
+      if (d > finalRadius) finalRadius = d;
+    });
+
+    chunkMesh.geometry.boundingSphere = new THREE.Sphere(sphereCenter, finalRadius + 1.0);
+    chunkMesh.frustumCulled = true;
+    scene.add(chunkMesh);
+    cloudChunks.push(chunkMesh);
   }
-  const sphereCenter = new THREE.Vector3(
-    (tmpMin.x + tmpMax.x) * 0.5,
-    (tmpMin.y + tmpMax.y) * 0.5,
-    (tmpMin.z + tmpMax.z) * 0.5
-  );
-  const sphereRadius = sphereCenter.distanceTo(tmpMax);
-  cloudInstancedMesh.geometry.boundingSphere = new THREE.Sphere(sphereCenter, sphereRadius);
-  cloudInstancedMesh.frustumCulled = true;
-  scene.add(cloudInstancedMesh);
+
+  puffGeo.dispose();
+  cloudInstancedMesh = cloudChunks[0] || null;
 }

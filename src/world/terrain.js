@@ -268,7 +268,6 @@ export function buildSculptedIslandsAndBridges() {
     [-2.4, 2.4].forEach((bz) => {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.46), stonePillarMat);
       post.position.set(bx, getHillHeight(bx, bz) + 0.55, bz);
-      post.castShadow = true;
       scene.add(post);
       if (Math.abs(bx) % 7 === 0) {
         const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), lanternGlowMat);
@@ -281,7 +280,6 @@ export function buildSculptedIslandsAndBridges() {
     [-2.9, 1.9].forEach((bz) => {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.35, 0.46), stonePillarMat);
       post.position.set(bx, getHillHeight(bx, bz) + 0.55, bz);
-      post.castShadow = true;
       scene.add(post);
       if (Math.abs(bx - 1) % 7 === 0) {
         const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), lanternGlowMat);

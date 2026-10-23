@@ -36,6 +36,7 @@ import {
   updateSettingsFromUI as updateSettingsCore,
   updatePlayerName
 } from './ui/journal.js';
+import { initQuality, getStoredQualityPreset } from './core/quality.js';
 import {
   openConceptStudioModal,
   closeConceptStudioModal,
@@ -76,7 +77,11 @@ export function startGameFromTitle() {
   syncPlayerCamera(0);
 
   const titleScreen = document.getElementById('title-screen');
-  if (titleScreen) titleScreen.classList.add('hidden');
+  if (titleScreen) {
+    titleScreen.classList.add('hidden');
+    titleScreen.classList.remove('flex');
+    titleScreen.style.display = 'none';
+  }
   const hud = document.getElementById('hud-layer');
   if (hud) {
     hud.classList.remove('hidden');
@@ -191,6 +196,8 @@ Object.assign(window, {
 });
 
 const clock = new THREE.Clock();
+let devStatsTimer = 0;
+let devStatsFrames = 0;
 
 function animate() {
   requestAnimationFrame(animate);
@@ -225,17 +232,39 @@ function animate() {
   renderer.info.reset();
   composer.render(dt);
   updateAdaptiveDPR(dt);
+
+  // Dev-only stats readout (once per second when ?stats is in URL)
+  if (import.meta.env.DEV && location.search.includes('stats')) {
+    devStatsTimer += dt;
+    devStatsFrames++;
+    if (location.search.includes('autostart') && !STATE.started && elapsed > 3.5) {
+      startGameFromTitle();
+    }
+    if (devStatsTimer >= 1.0) {
+      const fps = Math.round(devStatsFrames / devStatsTimer);
+      const calls = renderer.info.render.calls;
+      const tris = renderer.info.render.triangles;
+      const mode = STATE.started ? 'Hilltop' : 'Title';
+      console.log(`[SG Stats] [${mode}] FPS: ${fps} | Draw Calls: ${calls} | Triangles: ${tris.toLocaleString()}`);
+      devStatsTimer = 0;
+      devStatsFrames = 0;
+    }
+  }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
   buildSculptedIslandsAndBridges();
-  buildVolumetricCloudSea(560);
   buildDistantHorizonLandmarks();
-  buildGrassAndFlowers(48000, 2200);
   buildGuardianRobot();
   buildAllSecretsOnHill();
   buildLivingWildlife();
   initControls(player, syncPlayerCamera);
   drawProceduralConceptPlate('guardian');
+
+  // Initialize graphics quality: applies manual preference or runs detect-gpu
+  const initialPreset = getStoredQualityPreset() || 'high';
+  applyQualityPreset(initialPreset, false, false);
+  initQuality();
+
   animate();
 });

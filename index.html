@@ -393,11 +393,11 @@
               </div>
               <div>
                 <label class="block text-xs text-slate-300 mb-1">Graphics Quality Preset (Shader Grass & Volumetric Clouds)</label>
-                <div class="grid grid-cols-4 gap-1.5">
-                  <button onclick="applyQualityPreset('low')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Low</button>
-                  <button onclick="applyQualityPreset('medium')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Medium</button>
-                  <button onclick="applyQualityPreset('high')" class="px-2.5 py-1.5 rounded-lg bg-amber-400/25 border border-amber-300/40 text-xs text-amber-100 cursor-pointer">High</button>
-                  <button onclick="applyQualityPreset('ultra')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Ultra</button>
+                <div class="grid grid-cols-4 gap-1.5" id="quality-preset-buttons">
+                  <button id="quality-btn-low" onclick="applyQualityPreset('low')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Low</button>
+                  <button id="quality-btn-medium" onclick="applyQualityPreset('medium')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Medium</button>
+                  <button id="quality-btn-high" onclick="applyQualityPreset('high')" class="px-2.5 py-1.5 rounded-lg bg-amber-400/25 border border-amber-300/40 text-xs text-amber-100 cursor-pointer">High</button>
+                  <button id="quality-btn-ultra" onclick="applyQualityPreset('ultra')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Ultra</button>
                 </div>
               </div>
             </div>
