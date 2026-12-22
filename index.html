@@ -12,7 +12,7 @@
 
 <body class="relative w-full h-full overflow-hidden select-none">
 
-  <canvas id="game-canvas"></canvas>
+  <canvas id="game-canvas" role="img" aria-label="The Sleeping Guardian 3D exploration world"></canvas>
 
   <!-- Painterly warm sunlight & atmospheric vignette overlay -->
   <div id="screen-fx-layer" class="pointer-events-none fixed inset-0 z-10"
@@ -146,7 +146,7 @@
 
     <!-- Bottom Area: Interaction Prompt & Toast Notification -->
     <div class="flex flex-col items-center justify-end gap-2 w-full pb-2">
-      <div id="toast-banner" class="hidden glass-panel px-4 py-2 rounded-full text-xs text-amber-200 border border-amber-300/40 shadow-lg">
+      <div id="toast-banner" class="hidden glass-panel px-4 py-2 rounded-full text-xs text-amber-200 border border-amber-300/40 shadow-lg" role="status" aria-live="polite" aria-atomic="true">
         ✦ A quiet star has been lit ✦
       </div>
 
@@ -162,7 +162,7 @@
   </div>
 
   <!-- DIALOGUE MODAL -->
-  <div id="dialogue-modal" class="hidden fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 pointer-events-none">
+  <div id="dialogue-modal" class="hidden fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 pointer-events-none" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">
     <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 pointer-events-auto border border-amber-200/35">
       <div class="flex items-center justify-between mb-2">
         <span id="dialogue-speaker" class="serif-title text-xl font-bold text-amber-200 tracking-wide">
@@ -212,7 +212,7 @@
   </div>
 
   <!-- PAUSE & WORLD JOURNAL MODAL -->
-  <div id="pause-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
+  <div id="pause-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="tab-btn-journal">
     <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 p-4 sm:p-5 border-b border-white/10 bg-slate-900/50">
         <div class="flex flex-wrap items-center gap-2">
@@ -440,10 +440,10 @@
   </div>
 
   <!-- CHAPTER 5 ENDING MODAL -->
-  <div id="ending-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+  <div id="ending-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="ending-title">
     <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 text-center space-y-4">
       <div class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Chapter 5 • The Last Star</div>
-      <h2 class="serif-title text-3xl sm:text-4xl font-bold text-amber-50">What Should the Guardian Choose Now?</h2>
+      <h2 id="ending-title" class="serif-title text-3xl sm:text-4xl font-bold text-amber-50">What Should the Guardian Choose Now?</h2>
       <p id="ending-prompt-desc" class="text-sm text-slate-200 leading-relaxed">
         The ancient robot remembers why it slept when its makers sailed beyond the horizon. Now that you have lit the stars and restored the cloud bridges, it turns its warm golden gaze to you.
       </p>
@@ -469,11 +469,11 @@
   </div>
 
   <!-- CONCEPT ART & 3D STUDIO MODAL -->
-  <div id="concept-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+  <div id="concept-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="concept-title">
     <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="serif-title text-2xl font-bold text-amber-100">Built-In Generative Concept & 3D Reference Studio</h3>
+          <h3 id="concept-title" class="serif-title text-2xl font-bold text-amber-100">Built-In Generative Concept & 3D Reference Studio</h3>
           <p class="text-xs text-slate-300">Inspect hand-painted concept plates and procedural 3D model sheets for the world.</p>
         </div>
         <button onclick="closeConceptStudioModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-200 cursor-pointer">Close ✕</button>
@@ -492,9 +492,9 @@
   </div>
 
   <!-- CREDITS MODAL -->
-  <div id="credits-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+  <div id="credits-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="credits-title">
     <div class="glass-panel rounded-3xl max-w-md w-full p-6 text-center space-y-3">
-      <h3 class="serif-title text-3xl font-bold text-amber-100">The Sleeping Guardian</h3>
+      <h3 id="credits-title" class="serif-title text-3xl font-bold text-amber-100">The Sleeping Guardian</h3>
       <p class="text-xs text-slate-300 leading-relaxed">
         An original first-person 3D fairy-tale exploration game inspired by hand-drawn animated films and philosophical fables.
       </p>

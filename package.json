@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node tests/phase3_verification.test.js",
+    "check": "npm run build && npm run test"
   },
   "dependencies": {
     "detect-gpu": "^5.0.70",

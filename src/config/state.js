@@ -32,13 +32,24 @@ export const SaveDataSchema = z.object({
   schemaVersion: z.literal(2),
   playerName: z.string().transform(sanitizePlayerName).default('Aria'),
   chapter: z.number().int().min(1).max(5).default(1),
-  starsFoundCount: z.number().int().min(0).max(20).default(0),
+  starsFoundCount: z.number().int().min(0).max(10).default(0),
   guardianAwakened: z.boolean().default(false),
   foxVisits: z.number().int().min(0).default(0),
   foxFollowing: z.boolean().default(false),
   baobabStage: z.number().int().min(0).max(10).default(0),
   windmillsRepaired: z.number().int().min(0).max(10).default(0),
   observatoryRepaired: z.boolean().default(false),
+  baobabPulled: z.boolean().default(false),
+  villageRestoredCount: z.number().int().min(0).default(0),
+  ruinsSolved: z.boolean().default(false),
+  inDreamWorld: z.boolean().default(false),
+  endingChosen: z.enum(['A', 'B', 'C', 'D']).nullable().default(null),
+  weatherIndex: z.number().int().min(0).max(3).default(0),
+  sensitivity: z.number().min(0.3).max(2.5).default(1),
+  fov: z.number().int().min(50).max(90).default(58),
+  invertY: z.boolean().default(false),
+  reducedMotion: z.boolean().default(false),
+  forceTouchUI: z.boolean().default(false),
   memoriesFound: z.record(z.string(), z.boolean()).default({}),
   questsCompleted: z.record(z.string(), z.boolean()).default({}),
   foundIds: z.array(z.string()).default([])
@@ -64,13 +75,24 @@ export function migrateSaveData(rawObj) {
     schemaVersion: 2,
     playerName: sanitizePlayerName(typeof rawObj.playerName === 'string' ? rawObj.playerName : 'Aria'),
     chapter: (typeof rawObj.chapter === 'number' && rawObj.chapter >= 1 && rawObj.chapter <= 5) ? Math.floor(rawObj.chapter) : 1,
-    starsFoundCount: typeof rawObj.starsFoundCount === 'number' ? Math.max(0, Math.floor(rawObj.starsFoundCount)) : 0,
+    starsFoundCount: typeof rawObj.starsFoundCount === 'number' ? Math.max(0, Math.min(10, Math.floor(rawObj.starsFoundCount))) : 0,
     guardianAwakened: Boolean(rawObj.guardianAwakened),
     foxVisits: typeof rawObj.foxVisits === 'number' ? Math.max(0, Math.floor(rawObj.foxVisits)) : 0,
     foxFollowing: Boolean(rawObj.foxFollowing),
     baobabStage: typeof rawObj.baobabStage === 'number' ? Math.max(0, Math.floor(rawObj.baobabStage)) : 0,
     windmillsRepaired: typeof rawObj.windmillsRepaired === 'number' ? Math.max(0, Math.floor(rawObj.windmillsRepaired)) : 0,
     observatoryRepaired: Boolean(rawObj.observatoryRepaired),
+    baobabPulled: Boolean(rawObj.baobabPulled),
+    villageRestoredCount: typeof rawObj.villageRestoredCount === 'number' ? Math.max(0, Math.floor(rawObj.villageRestoredCount)) : 0,
+    ruinsSolved: Boolean(rawObj.ruinsSolved),
+    inDreamWorld: Boolean(rawObj.inDreamWorld),
+    endingChosen: ['A', 'B', 'C', 'D'].includes(rawObj.endingChosen) ? rawObj.endingChosen : null,
+    weatherIndex: typeof rawObj.weatherIndex === 'number' ? Math.max(0, Math.min(3, Math.floor(rawObj.weatherIndex))) : 0,
+    sensitivity: typeof rawObj.sensitivity === 'number' ? Math.max(0.3, Math.min(2.5, rawObj.sensitivity)) : 1,
+    fov: typeof rawObj.fov === 'number' ? Math.max(50, Math.min(90, Math.floor(rawObj.fov))) : 58,
+    invertY: Boolean(rawObj.invertY),
+    reducedMotion: Boolean(rawObj.reducedMotion),
+    forceTouchUI: Boolean(rawObj.forceTouchUI),
     memoriesFound: (rawObj.memoriesFound && typeof rawObj.memoriesFound === 'object' && !Array.isArray(rawObj.memoriesFound))
       ? Object.fromEntries(Object.entries(rawObj.memoriesFound).map(([k, v]) => [k, Boolean(v)]))
       : {},
@@ -169,6 +191,17 @@ export function saveGameProgress(showToastCallback, silent = false) {
       baobabStage: STATE.baobabStage,
       windmillsRepaired: STATE.windmillsRepaired,
       observatoryRepaired: STATE.observatoryRepaired,
+      baobabPulled: STATE.baobabPulled,
+      villageRestoredCount: STATE.villageRestoredCount,
+      ruinsSolved: STATE.ruinsSolved,
+      inDreamWorld: STATE.inDreamWorld,
+      endingChosen: STATE.endingChosen,
+      weatherIndex: STATE.weatherIndex,
+      sensitivity: STATE.sensitivity,
+      fov: STATE.fov,
+      invertY: STATE.invertY,
+      reducedMotion: STATE.reducedMotion,
+      forceTouchUI: STATE.forceTouchUI,
       memoriesFound: STATE.memoriesFound,
       questsCompleted: STATE.questsCompleted,
       foundIds: SECRETS.filter(s => s.found).map(s => s.id)
@@ -227,6 +260,17 @@ export function loadGameProgress(onLoadedCallback, showToastCallback, fromTitle 
   STATE.baobabStage = validated.baobabStage;
   STATE.windmillsRepaired = validated.windmillsRepaired;
   STATE.observatoryRepaired = !!validated.observatoryRepaired;
+  STATE.baobabPulled = !!validated.baobabPulled;
+  STATE.villageRestoredCount = validated.villageRestoredCount;
+  STATE.ruinsSolved = !!validated.ruinsSolved;
+  STATE.inDreamWorld = !!validated.inDreamWorld;
+  STATE.endingChosen = validated.endingChosen;
+  STATE.weatherIndex = validated.weatherIndex;
+  STATE.sensitivity = validated.sensitivity;
+  STATE.fov = validated.fov;
+  STATE.invertY = !!validated.invertY;
+  STATE.reducedMotion = !!validated.reducedMotion;
+  STATE.forceTouchUI = !!validated.forceTouchUI;
   STATE.memoriesFound = validated.memoriesFound || {};
   STATE.questsCompleted = validated.questsCompleted || {};
 
@@ -258,6 +302,11 @@ export function resetGameState() {
   STATE.baobabStage = 0;
   STATE.windmillsRepaired = 0;
   STATE.observatoryRepaired = false;
+  STATE.villageRestoredCount = 0;
+  STATE.ruinsSolved = false;
+  STATE.inDreamWorld = false;
+  STATE.endingChosen = null;
+  STATE.weatherIndex = 0;
   STATE.villageRestoredCount = 0;
   STATE.ruinsSolved = false;
   STATE.inDreamWorld = false;

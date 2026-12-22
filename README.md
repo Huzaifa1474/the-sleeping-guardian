@@ -15,8 +15,8 @@ Stand upon the wind-rippled hill above the cumulus sea, gather ten quiet stars, 
   - **Dynamic Anime Sky Dome**: Procedural cirrus wisps, Rayleigh atmospheric gradients, and crepuscular god-rays.
 - **Pure Procedural Web Audio Engine**: Zero external audio downloads. Synthesizes gentle pink-noise hilltop wind, reactive note progressions, star chimes, and awakening chords in real time.
 - **Deep Exploration & Story**:
-  - 10 Core Stars + 11 Island Landmark Secrets across 6 connected sky regions.
-  - 8 Recoverable Guardian Memories.
+  - 10 Core Stars + 19 Island Landmark Secrets across 10 connected sky regions.
+  - 10 Recoverable Guardian Memories.
   - Fully animated companion wildlife (seagulls with boid flapping, butterflies, drifting petals, companion fox).
   - 4 Branching Endings in Chapter 5.
   - Integrated Generative 2D Concept Art & 3D Reference Studio.
@@ -37,7 +37,7 @@ the-sleeping-guardian/
     ├── styles/
     │   └── main.css             # Glass-panel styling, fonts, pills, star-pips, scrollbars
     ├── config/
-    │   ├── constants.js         # Secrets definitions, 8 memories, weather presets, chapters
+    │   ├── constants.js         # Secrets definitions, 10 memories, weather presets, chapters
     │   └── state.js             # Global game state, localStorage save/load logic
     ├── core/
     │   ├── renderer.js          # Three.js WebGLRenderer, Scene, Camera, Sunlight, Fog

@@ -109,6 +109,10 @@ export function fastTravelToRegion(target, player, syncCameraFn, detectRegionFn)
   else if (target === 'docks') player.pos.set(0, getHillHeight(0, -52), -52);
   else if (target === 'pagoda') player.pos.set(0, getHillHeight(0, 56), 56);
   else if (target === 'dream') {
+    if (!STATE.guardianAwakened) {
+      showToast('✦ The Dream Sanctuary opens after the Guardian awakens. ✦');
+      return;
+    }
     STATE.inDreamWorld = true;
     STATE.chapter = 5;
     player.pos.set(0, 42.5, 8);
@@ -177,6 +181,8 @@ export function updateSettingsFromUI(camera) {
     camera.fov = STATE.fov;
     camera.updateProjectionMatrix();
   }
+
+  saveGameProgress(null, true);
 
   const tc = document.getElementById('touch-controls');
   if (tc) {

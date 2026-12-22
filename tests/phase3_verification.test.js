@@ -104,6 +104,11 @@ assert.equal(parsedV2.chapter, 3);
 assert.equal(parsedV2.starsFoundCount, 4);
 assert.deepEqual(parsedV2.foundIds, ['biplane', 'hat_stone']);
 
+// Core-star progress is capped at the ten stars used by the game.
+assert.throws(() => {
+  SaveDataSchema.parse({ ...validSaveV2, starsFoundCount: 11 });
+}, /starsFoundCount|too_big|Too big/i);
+
 // Ensure invalid schemaVersion fails
 assert.throws(() => {
   SaveDataSchema.parse({ ...validSaveV2, schemaVersion: 1 });
@@ -159,6 +164,16 @@ STATE.starsFoundCount = 7;
 STATE.guardianAwakened = true;
 STATE.foxVisits = 4;
 STATE.windmillsRepaired = 3;
+STATE.baobabPulled = true;
+STATE.villageRestoredCount = 1;
+STATE.ruinsSolved = true;
+STATE.endingChosen = 'B';
+STATE.weatherIndex = 2;
+STATE.sensitivity = 1.4;
+STATE.fov = 72;
+STATE.invertY = true;
+STATE.reducedMotion = true;
+STATE.forceTouchUI = true;
 
 let toastMessage = '';
 saveGameProgress((msg) => { toastMessage = msg; });
@@ -182,6 +197,16 @@ assert.equal(STATE.playerName, 'Zephyr');
 assert.equal(STATE.chapter, 4);
 assert.equal(STATE.starsFoundCount, 7);
 assert.equal(STATE.guardianAwakened, true);
+assert.equal(STATE.baobabPulled, true);
+assert.equal(STATE.villageRestoredCount, 1);
+assert.equal(STATE.ruinsSolved, true);
+assert.equal(STATE.endingChosen, 'B');
+assert.equal(STATE.weatherIndex, 2);
+assert.equal(STATE.sensitivity, 1.4);
+assert.equal(STATE.fov, 72);
+assert.equal(STATE.invertY, true);
+assert.equal(STATE.reducedMotion, true);
+assert.equal(STATE.forceTouchUI, true);
 assert.ok(toastMessage.includes('Welcome back'));
 console.log('✔ Fresh save and load flow passed.');
 

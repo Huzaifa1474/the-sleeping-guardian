@@ -6,6 +6,9 @@ import { guardianLeftEye, guardianRightEye, guardianCoreGlow } from '../world/gu
 import { getHillHeight } from '../world/terrain.js';
 
 export function awakenTheGuardian() {
+  if (STATE.guardianAwakened || STATE.starsFoundCount < 10) {
+    return;
+  }
   STATE.guardianAwakened = true;
   STATE.chapter = Math.max(STATE.chapter, 2);
   unlockGuardianMemory(8, showToast);
@@ -33,6 +36,10 @@ export function awakenTheGuardian() {
 }
 
 export function selectGameEnding(code, player, syncCameraFn) {
+  if (!STATE.guardianAwakened || !STATE.inDreamWorld || !['A', 'B', 'C', 'D'].includes(code)) {
+    showToast('✦ The Guardian’s dream is not ready for this choice yet. ✦');
+    return;
+  }
   const endingModal = document.getElementById('ending-modal');
   if (endingModal) endingModal.classList.add('hidden');
   STATE.endingChosen = code;
