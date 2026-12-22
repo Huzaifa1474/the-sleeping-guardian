@@ -191,7 +191,7 @@ async function main() {
     const saveResult = await cdp.evaluate(`
       (() => {
         window.saveGameProgress();
-        const raw = localStorage.getItem('sleeping_guardian_save_v2');
+        const raw = localStorage.getItem('sleeping_guardian_save_v3');
         const parsed = JSON.parse(raw);
         return {
           exists: !!raw,
@@ -206,12 +206,12 @@ async function main() {
     const corruptRecovery = await cdp.evaluate(`
       (() => {
         // Plant corrupt JSON in save key
-        localStorage.setItem('sleeping_guardian_save_v2', '{"broken": true, corrupt text...');
+        localStorage.setItem('sleeping_guardian_save_v3', '{"broken": true, corrupt text...');
         // Attempt load
         window.loadGameProgress();
         // Check if backup key was generated and toast shown
         const keys = Object.keys(localStorage);
-        const backupKey = keys.find(k => k.startsWith('sleeping_guardian_save_v2.corrupt.'));
+        const backupKey = keys.find(k => k.startsWith('sleeping_guardian_save_v3.corrupt.'));
         const toast = document.getElementById('toast');
         return {
           backupKeyExists: !!backupKey,

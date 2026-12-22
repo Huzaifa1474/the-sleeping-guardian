@@ -17,6 +17,31 @@ export const renderer = new THREE.WebGLRenderer({
   antialias: false,
   powerPreference: 'high-performance'
 });
+
+function showWebGLRecoveryMessage() {
+  let message = document.getElementById('webgl-recovery-message');
+  if (!message) {
+    message = document.createElement('div');
+    message.id = 'webgl-recovery-message';
+    message.setAttribute('role', 'alert');
+    message.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 p-6 text-center text-slate-100';
+    message.innerHTML = '<div class="max-w-md"><h2 class="serif-title text-2xl font-bold text-amber-200">The sky needs a moment</h2><p class="mt-3 text-sm text-slate-300">Your graphics context was interrupted. Reload the journey to restore the world.</p><button type="button" class="warm-pill mt-5 rounded-xl px-5 py-2 text-sm" data-recovery-reload>Reload journey</button></div>';
+    document.body.appendChild(message);
+    message.querySelector('[data-recovery-reload]').addEventListener('click', () => window.location.reload());
+  }
+  message.hidden = false;
+}
+
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  showWebGLRecoveryMessage();
+}, false);
+
+canvas.addEventListener('webglcontextrestored', () => {
+  const message = document.getElementById('webgl-recovery-message');
+  if (message) message.hidden = true;
+}, false);
+
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true;

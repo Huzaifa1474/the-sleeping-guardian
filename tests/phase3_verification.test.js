@@ -82,8 +82,8 @@ console.log('✔ PII sanitization passed.');
 
 // 2. Zod Schema Validation
 console.log('\n2. Testing Zod Save Schema...');
-const validSaveV2 = {
-  schemaVersion: 2,
+const validSaveV3 = {
+  schemaVersion: 3,
   playerName: 'Luna',
   chapter: 3,
   starsFoundCount: 4,
@@ -97,26 +97,26 @@ const validSaveV2 = {
   questsCompleted: { quest1: true },
   foundIds: ['biplane', 'hat_stone']
 };
-const parsedV2 = SaveDataSchema.parse(validSaveV2);
-assert.equal(parsedV2.schemaVersion, 2);
-assert.equal(parsedV2.playerName, 'Luna');
-assert.equal(parsedV2.chapter, 3);
-assert.equal(parsedV2.starsFoundCount, 4);
-assert.deepEqual(parsedV2.foundIds, ['biplane', 'hat_stone']);
+const parsedV3 = SaveDataSchema.parse(validSaveV3);
+assert.equal(parsedV3.schemaVersion, 3);
+assert.equal(parsedV3.playerName, 'Luna');
+assert.equal(parsedV3.chapter, 3);
+assert.equal(parsedV3.starsFoundCount, 4);
+assert.deepEqual(parsedV3.foundIds, ['biplane', 'hat_stone']);
 
 // Core-star progress is capped at the ten stars used by the game.
 assert.throws(() => {
-  SaveDataSchema.parse({ ...validSaveV2, starsFoundCount: 11 });
+  SaveDataSchema.parse({ ...validSaveV3, starsFoundCount: 11 });
 }, /starsFoundCount|too_big|Too big/i);
 
 // Ensure invalid schemaVersion fails
 assert.throws(() => {
-  SaveDataSchema.parse({ ...validSaveV2, schemaVersion: 1 });
-}, /expected 2|schemaVersion/i);
+  SaveDataSchema.parse({ ...validSaveV3, schemaVersion: 1 });
+}, /expected 3|schemaVersion/i);
 
 // Ensure invalid types fail
 assert.throws(() => {
-  SaveDataSchema.parse({ ...validSaveV2, chapter: 99 });
+  SaveDataSchema.parse({ ...validSaveV3, chapter: 99 });
 }, /chapter|too_big|Too big/i);
 console.log('✔ Zod schema validation passed.');
 
@@ -137,7 +137,7 @@ const oldUnversionedSave = {
   foundIds: ['biplane']
 };
 const migrated = migrateSaveData(oldUnversionedSave);
-assert.equal(migrated.schemaVersion, 2, 'Migration must add schemaVersion: 2');
+assert.equal(migrated.schemaVersion, 3, 'Migration must add schemaVersion: 3');
 assert.equal(migrated.playerName, 'OldTraveler');
 assert.equal(migrated.chapter, 2);
 assert.equal(migrated.guardianAwakened, true);
@@ -147,7 +147,7 @@ assert.deepEqual(migrated.foundIds, ['biplane']);
 // Migration of partial/empty unversioned save
 const minimalSave = {};
 const migratedMinimal = migrateSaveData(minimalSave);
-assert.equal(migratedMinimal.schemaVersion, 2);
+assert.equal(migratedMinimal.schemaVersion, 3);
 assert.equal(migratedMinimal.playerName, 'Aria');
 assert.equal(migratedMinimal.chapter, 1);
 assert.equal(migratedMinimal.starsFoundCount, 0);
@@ -182,7 +182,7 @@ assert.ok(toastMessage.includes('Journey saved'));
 const savedRaw = globalThis.localStorage.getItem(SAVE_STORAGE_KEY);
 assert.ok(savedRaw, 'Save must exist in localStorage');
 const savedObj = JSON.parse(savedRaw);
-assert.equal(savedObj.schemaVersion, 2, 'Saved object must have schemaVersion: 2');
+assert.equal(savedObj.schemaVersion, 3, 'Saved object must have schemaVersion: 3');
 assert.equal(savedObj.playerName, 'Zephyr');
 
 // Reset and load
@@ -223,10 +223,10 @@ assert.equal(STATE.playerName, 'OldTraveler');
 assert.equal(STATE.chapter, 2);
 assert.equal(STATE.starsFoundCount, 5);
 
-// Verify that it automatically upgraded the stored save in localStorage to schemaVersion: 2
+// Verify that it automatically upgraded the stored save in localStorage to schemaVersion: 3
 const upgradedRaw = globalThis.localStorage.getItem(SAVE_STORAGE_KEY);
 const upgradedObj = JSON.parse(upgradedRaw);
-assert.equal(upgradedObj.schemaVersion, 2, 'Stored save must now have schemaVersion: 2');
+assert.equal(upgradedObj.schemaVersion, 3, 'Stored save must now have schemaVersion: 3');
 console.log('✔ Old save loading and auto-upgrade passed.');
 
 // 6. Corrupt Save Handling & Preservation
@@ -247,7 +247,7 @@ assert.equal(globalThis.localStorage.getItem(SAVE_STORAGE_KEY), null, 'Corrupt s
 
 // Check that backup file was preserved
 const allKeys = globalThis.localStorage.keys();
-const backupKey = allKeys.find(k => k.startsWith('sleeping_guardian_save_v2.corrupt.'));
+const backupKey = allKeys.find(k => k.startsWith('sleeping_guardian_save_v3.corrupt.'));
 assert.ok(backupKey, `A backup key must exist: ${backupKey}`);
 assert.equal(globalThis.localStorage.getItem(backupKey), corruptJson, 'Backup must preserve the exact corrupt data');
 assert.equal(STATE.chapter, 1, 'Game state must be reset to chapter 1');
@@ -257,7 +257,7 @@ assert.equal(STATE.starsFoundCount, 0, 'Stars count must be reset to 0');
 globalThis.localStorage.clear();
 resetGameState();
 const invalidSchemaData = JSON.stringify({
-  schemaVersion: 2,
+  schemaVersion: 3,
   chapter: "not-a-number",
   foundIds: 99999
 });
@@ -269,7 +269,7 @@ loadGameProgress((success) => { corruptSuccess = success; }, (msg) => { corruptT
 
 assert.equal(corruptSuccess, false);
 assert.ok(corruptToast.includes('damaged and backed up'));
-const backupKey2 = globalThis.localStorage.keys().find(k => k.startsWith('sleeping_guardian_save_v2.corrupt.'));
+const backupKey2 = globalThis.localStorage.keys().find(k => k.startsWith('sleeping_guardian_save_v3.corrupt.'));
 assert.ok(backupKey2);
 assert.equal(globalThis.localStorage.getItem(backupKey2), invalidSchemaData);
 console.log('✔ Corrupt save handling and backup passed.');

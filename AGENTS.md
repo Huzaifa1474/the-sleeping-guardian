@@ -29,7 +29,7 @@ Rules of engagement:
 | Language | JavaScript (ES modules), no TypeScript yet |
 | 3D engine | Three.js `^0.160` (Dec 2023) |
 | Build | Vite `^5` |
-| UI | 35 KB `index.html`, Tailwind **Play CDN**, 30+ inline `onclick`, `window.*` globals |
+| UI | 35 KB `index.html`, build-time Tailwind utilities, delegated `data-action` events |
 | Styles | `src/styles/main.css` (2 KB) + Tailwind utility classes |
 | Audio | Custom procedural Web Audio API engine (no audio files) |
 | Content | 10 stars, 11 island secrets, 8 memories, 4 endings, 10 sky regions |
@@ -48,7 +48,7 @@ Rules of engagement:
 | 4 | Fixed `pixelRatio` up to 2, no adaptive quality | Mobile perf | 1 |
 | 5 | `ACESFilmicToneMapping` desaturates the pastel palette | Looks muddy | 1 |
 | 6 | `frustumCulled = false` on the cloud instanced mesh | Wasted GPU | 1 |
-| 7 | 35 KB HTML + inline `onclick` + `window` globals | Maintainability, CSP | 2–4 |
+| 7 | 35 KB HTML + delegated UI actions | Maintainability, CSP | addressed |
 | 8 | Three r160 vs current release (API drift) | Wrong-agent-advice risk | 3 |
 | 9 | `dist/` committed to git | Repo hygiene | 1 |
 | 10 | No TypeScript / tests / lint | Regression risk | 3, 7 |
@@ -288,7 +288,7 @@ RenderPass
 
 ### 6.6 Camera
 
-- FOV 55–60 (currently 65 — too wide, flattens the world).
+- FOV 55–60 (default 58, preserving the storybook scale).
 - Near 0.1, far 1600.
 - No roll. Pitch clamp ±1.2 rad.
 - Smooth jump/landing; never snap the camera.
@@ -351,7 +351,7 @@ If a change exceeds a budget, either optimize it or ask the user before merging.
 
 ### Save data
 
-- `localStorage` key: `the-sleeping-guardian:save:v2`.
+- `localStorage` key: `sleeping_guardian_save_v3` (migrates v2, v1, and unversioned legacy keys).
 - Save schema is versioned; write a migration for every breaking change.
 - Validate on load with `zod`. On invalid data: keep the old file, start fresh, tell the player.
 - Photos/screenshots go to IndexedDB (`idb-keyval`), never `localStorage`.

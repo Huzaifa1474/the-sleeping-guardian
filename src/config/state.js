@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { SECRETS, GUARDIAN_MEMORIES } from './constants.js';
 
-export const SAVE_STORAGE_KEY = 'sleeping_guardian_save_v2';
+export const SAVE_STORAGE_KEY = 'sleeping_guardian_save_v3';
+export const LEGACY_SAVE_KEYS = ['sleeping_guardian_save_v2', 'sleeping_guardian_save_v1', 'sleeping_guardian_save'];
 
 /**
  * Sanitize player names to strictly avoid storing any PII (emails, phone numbers, HTML scripts)
@@ -26,10 +27,10 @@ export function sanitizePlayerName(name) {
 }
 
 /**
- * Zod Schema for Save Data (Schema Version 2)
+ * Zod Schema for Save Data (Schema Version 3)
  */
 export const SaveDataSchema = z.object({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.literal(3),
   playerName: z.string().transform(sanitizePlayerName).default('Aria'),
   chapter: z.number().int().min(1).max(5).default(1),
   starsFoundCount: z.number().int().min(0).max(10).default(0),
@@ -50,13 +51,15 @@ export const SaveDataSchema = z.object({
   invertY: z.boolean().default(false),
   reducedMotion: z.boolean().default(false),
   forceTouchUI: z.boolean().default(false),
+  currentRegion: z.string().default('The Sunlit Hilltop'),
+  playerPosition: z.object({ x: z.number(), y: z.number(), z: z.number() }).nullable().default(null),
   memoriesFound: z.record(z.string(), z.boolean()).default({}),
   questsCompleted: z.record(z.string(), z.boolean()).default({}),
   foundIds: z.array(z.string()).default([])
 });
 
 /**
- * Migrate unversioned, v1, or legacy save data to Schema Version 2.
+ * Migrate unversioned, v1, v2, or legacy save data to Schema Version 3.
  * @param {unknown} rawObj
  * @returns {z.infer<typeof SaveDataSchema>}
  */
@@ -65,14 +68,25 @@ export function migrateSaveData(rawObj) {
     throw new Error('Save data is not a valid object');
   }
 
-  // If already v2 with schemaVersion: 2, parse through schema
-  if (rawObj.schemaVersion === 2) {
-    return SaveDataSchema.parse(rawObj);
+  const numericFields = ['chapter', 'starsFoundCount', 'foxVisits', 'baobabStage', 'windmillsRepaired', 'villageRestoredCount', 'weatherIndex', 'sensitivity', 'fov'];
+  const booleanFields = ['guardianAwakened', 'foxFollowing', 'observatoryRepaired', 'baobabPulled', 'ruinsSolved', 'inDreamWorld', 'invertY', 'reducedMotion', 'forceTouchUI'];
+  for (const field of numericFields) {
+    if (rawObj[field] !== undefined && (typeof rawObj[field] !== 'number' || !Number.isFinite(rawObj[field]))) {
+      throw new Error(`Invalid save field: ${field}`);
+    }
+  }
+  for (const field of booleanFields) {
+    if (rawObj[field] !== undefined && typeof rawObj[field] !== 'boolean') {
+      throw new Error(`Invalid save field: ${field}`);
+    }
+  }
+  if (rawObj.foundIds !== undefined && !Array.isArray(rawObj.foundIds)) {
+    throw new Error('Invalid save field: foundIds');
   }
 
-  // Unversioned or v1 save migration
+  // Normalize every older save shape into the current v3 shape.
   const migrated = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     playerName: sanitizePlayerName(typeof rawObj.playerName === 'string' ? rawObj.playerName : 'Aria'),
     chapter: (typeof rawObj.chapter === 'number' && rawObj.chapter >= 1 && rawObj.chapter <= 5) ? Math.floor(rawObj.chapter) : 1,
     starsFoundCount: typeof rawObj.starsFoundCount === 'number' ? Math.max(0, Math.min(10, Math.floor(rawObj.starsFoundCount))) : 0,
@@ -93,6 +107,13 @@ export function migrateSaveData(rawObj) {
     invertY: Boolean(rawObj.invertY),
     reducedMotion: Boolean(rawObj.reducedMotion),
     forceTouchUI: Boolean(rawObj.forceTouchUI),
+    currentRegion: typeof rawObj.currentRegion === 'string' ? rawObj.currentRegion : 'The Sunlit Hilltop',
+    playerPosition: rawObj.playerPosition && typeof rawObj.playerPosition === 'object'
+      && Number.isFinite(rawObj.playerPosition.x)
+      && Number.isFinite(rawObj.playerPosition.y)
+      && Number.isFinite(rawObj.playerPosition.z)
+      ? { x: rawObj.playerPosition.x, y: rawObj.playerPosition.y, z: rawObj.playerPosition.z }
+      : null,
     memoriesFound: (rawObj.memoriesFound && typeof rawObj.memoriesFound === 'object' && !Array.isArray(rawObj.memoriesFound))
       ? Object.fromEntries(Object.entries(rawObj.memoriesFound).map(([k, v]) => [k, Boolean(v)]))
       : {},
@@ -150,6 +171,7 @@ export const STATE = {
   ruinsSolved: false,
   inDreamWorld: false,
   currentRegion: 'The Sunlit Hilltop',
+  playerPosition: null,
   weatherIndex: 0,
   sensitivity: 1.0,
   fov: 58,
@@ -181,7 +203,7 @@ export function unlockGuardianMemory(memId, showToastCallback) {
 export function saveGameProgress(showToastCallback, silent = false) {
   try {
     const rawData = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       playerName: sanitizePlayerName(STATE.playerName),
       chapter: STATE.chapter,
       starsFoundCount: STATE.starsFoundCount,
@@ -202,6 +224,8 @@ export function saveGameProgress(showToastCallback, silent = false) {
       invertY: STATE.invertY,
       reducedMotion: STATE.reducedMotion,
       forceTouchUI: STATE.forceTouchUI,
+      currentRegion: STATE.currentRegion,
+      playerPosition: STATE.playerPosition,
       memoriesFound: STATE.memoriesFound,
       questsCompleted: STATE.questsCompleted,
       foundIds: SECRETS.filter(s => s.found).map(s => s.id)
@@ -222,7 +246,10 @@ export function loadGameProgress(onLoadedCallback, showToastCallback, fromTitle 
     raw = localStorage.getItem(SAVE_STORAGE_KEY);
     // Backward compatibility with older keys if present
     if (!raw) {
-      raw = localStorage.getItem('sleeping_guardian_save_v1') || localStorage.getItem('sleeping_guardian_save');
+      for (const key of LEGACY_SAVE_KEYS) {
+        raw = localStorage.getItem(key);
+        if (raw) break;
+      }
     }
   } catch (e) {
     console.warn('Could not read save from localStorage', e);
@@ -271,13 +298,15 @@ export function loadGameProgress(onLoadedCallback, showToastCallback, fromTitle 
   STATE.invertY = !!validated.invertY;
   STATE.reducedMotion = !!validated.reducedMotion;
   STATE.forceTouchUI = !!validated.forceTouchUI;
+  STATE.currentRegion = validated.currentRegion;
+  STATE.playerPosition = validated.playerPosition;
   STATE.memoriesFound = validated.memoriesFound || {};
   STATE.questsCompleted = validated.questsCompleted || {};
 
   const foundSet = new Set(validated.foundIds || []);
   SECRETS.forEach(s => { s.found = foundSet.has(s.id); });
 
-  // Update localStorage to canonical v2 schema
+  // Update localStorage to the canonical v3 schema
   try {
     localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(validated));
   } catch (e) {}
@@ -307,9 +336,7 @@ export function resetGameState() {
   STATE.inDreamWorld = false;
   STATE.endingChosen = null;
   STATE.weatherIndex = 0;
-  STATE.villageRestoredCount = 0;
-  STATE.ruinsSolved = false;
-  STATE.inDreamWorld = false;
   STATE.memoriesFound = {};
   STATE.questsCompleted = {};
+  STATE.playerPosition = null;
 }

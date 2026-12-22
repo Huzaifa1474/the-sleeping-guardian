@@ -47,7 +47,8 @@ import {
   togglePhotoMode,
   capturePostcardScreenshot as capturePostcardCore,
   cycleTimeAndWeather as cycleWeatherCore,
-  toggleCreditsModal
+  toggleCreditsModal,
+  applyWeatherPreset
 } from './ui/photoMode.js';
 
 // Setup control event hooks
@@ -112,6 +113,12 @@ export function handleLoadGame(fromTitle = false) {
   loadGameProgress(
     (success) => {
       if (success) {
+        if (STATE.playerPosition) {
+          player.pos.set(STATE.playerPosition.x, STATE.playerPosition.y, STATE.playerPosition.z);
+        }
+        applyWeatherPreset(STATE.weatherIndex, sunLight, false);
+        camera.fov = STATE.fov;
+        camera.updateProjectionMatrix();
         if (STATE.guardianAwakened && guardianLeftEye && guardianRightEye) {
           guardianLeftEye.material.color.setHex(0xfde047);
           guardianRightEye.material.color.setHex(0xfde047);
@@ -163,7 +170,51 @@ export function handleSaveProgress(silent = false) {
   saveGameProgress(showToast, silent);
 }
 
-// Bind to window for HTML inline listeners
+const UI_ACTIONS = Object.freeze({
+  advanceDialogue,
+  applyQualityPreset,
+  capturePostcardScreenshot: handleCapturePostcard,
+  closeConceptStudioModal,
+  cycleTimeAndWeather: handleCycleWeather,
+  dismissTutorial,
+  fastTravelToRegion: handleFastTravel,
+  loadGameProgress: handleLoadGame,
+  onChangeConceptSubject,
+  openConceptStudioModal,
+  resumeGame,
+  returnToSummit: handleReturnToSummit,
+  saveGameProgress: handleSaveProgress,
+  selectGameEnding: handleSelectGameEnding,
+  startNewGameFromTitle,
+  switchPauseTab,
+  toggleAudioMute: handleToggleAudioMute,
+  toggleCreditsModal,
+  toggleGlider,
+  togglePauseModal,
+  togglePhotoMode,
+  triggerInteraction,
+  updateSettingsFromUI: handleUpdateSettings,
+  updatePlayerName,
+  useGuardianAbility: handleUseGuardianAbility
+});
+
+// Use event delegation for the static UI, keeping behavior out of HTML attributes.
+function dispatchUIAction(event) {
+  const control = event.target.closest('[data-action]');
+  if (!control) return;
+
+  const action = UI_ACTIONS[control.dataset.action];
+  if (typeof action !== 'function') return;
+
+  const rawArgument = control.dataset.actionArg;
+  const argument = rawArgument === 'true' ? true : rawArgument === 'false' ? false : rawArgument;
+  action(argument);
+}
+
+document.addEventListener('click', dispatchUIAction);
+document.addEventListener('change', dispatchUIAction);
+
+// Keep the small compatibility surface used by keyboard controls and runtime modules.
 Object.assign(window, {
   renderer,
   composer,
@@ -196,6 +247,8 @@ Object.assign(window, {
 });
 
 const clock = new THREE.Clock();
+const PHYSICS_STEP = 1 / 60;
+let physicsAccumulator = 0;
 let devStatsTimer = 0;
 let devStatsFrames = 0;
 
@@ -205,7 +258,15 @@ function animate() {
   const elapsed = clock.getElapsedTime();
 
   WindSystem.update(dt, elapsed);
-  updatePlayerPhysics(dt);
+  physicsAccumulator = Math.min(physicsAccumulator + dt, 0.25);
+  while (physicsAccumulator >= PHYSICS_STEP) {
+    updatePlayerPhysics(PHYSICS_STEP);
+    physicsAccumulator -= PHYSICS_STEP;
+  }
+  if (!STATE.playerPosition) STATE.playerPosition = { x: 0, y: 0, z: 0 };
+  STATE.playerPosition.x = player.pos.x;
+  STATE.playerPosition.y = player.pos.y;
+  STATE.playerPosition.z = player.pos.z;
 
   // Update shader uniforms
   grassUniforms.uTime.value = elapsed;

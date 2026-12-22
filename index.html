@@ -47,19 +47,19 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-3 mb-5">
-        <button onclick="startNewGameFromTitle()" class="warm-pill px-6 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
+        <button data-action="startNewGameFromTitle" class="warm-pill px-6 py-3 rounded-2xl text-sm sm:text-base cursor-pointer">
           Step Into the Wind
         </button>
-        <button id="continue-btn" onclick="loadGameProgress(true)" class="px-5 py-3 rounded-2xl bg-sky-900/70 hover:bg-sky-800/80 border border-sky-300/30 text-sky-100 text-sm font-medium transition cursor-pointer">
+        <button id="continue-btn" data-action="loadGameProgress" data-action-arg="true" class="px-5 py-3 rounded-2xl bg-sky-900/70 hover:bg-sky-800/80 border border-sky-300/30 text-sky-100 text-sm font-medium transition cursor-pointer">
           Continue Saved Journey
         </button>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
-        <button onclick="openConceptStudioModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800/75 hover:bg-slate-700/80 border border-white/15 text-amber-200 cursor-pointer">
+        <button data-action="openConceptStudioModal" class="px-3.5 py-1.5 rounded-xl bg-slate-800/75 hover:bg-slate-700/80 border border-white/15 text-amber-200 cursor-pointer">
           🎨 AI Concept & 3D Reference Studio
         </button>
-        <button onclick="toggleCreditsModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800/75 hover:bg-slate-700/80 border border-white/15 text-sky-200 cursor-pointer">
+        <button data-action="toggleCreditsModal" class="px-3.5 py-1.5 rounded-xl bg-slate-800/75 hover:bg-slate-700/80 border border-white/15 text-sky-200 cursor-pointer">
           ✦ Story & Credits
         </button>
       </div>
@@ -94,35 +94,35 @@
 
       <div class="flex flex-col items-end gap-2 pointer-events-auto">
         <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="togglePauseModal('journal')" class="glass-panel px-3 py-2 rounded-xl text-xs text-amber-100 hover:bg-slate-800/80 transition cursor-pointer">
+          <button data-action="togglePauseModal" data-action-arg="journal" class="glass-panel px-3 py-2 rounded-xl text-xs text-amber-100 hover:bg-slate-800/80 transition cursor-pointer">
             📖 Journal & Map <span class="opacity-65">(Esc / M)</span>
           </button>
-          <button onclick="cycleTimeAndWeather()" id="hud-weather-btn" class="glass-panel px-3 py-2 rounded-xl text-xs text-sky-100 hover:bg-slate-800/80 transition cursor-pointer">
+          <button data-action="cycleTimeAndWeather" id="hud-weather-btn" class="glass-panel px-3 py-2 rounded-xl text-xs text-sky-100 hover:bg-slate-800/80 transition cursor-pointer">
             ☀️ Warm Afternoon
           </button>
-          <button onclick="togglePhotoMode()" class="glass-panel px-3 py-2 rounded-xl text-xs text-emerald-200 hover:bg-slate-800/80 transition cursor-pointer">
+          <button data-action="togglePhotoMode" class="glass-panel px-3 py-2 rounded-xl text-xs text-emerald-200 hover:bg-slate-800/80 transition cursor-pointer">
             📷 Photo <span class="opacity-65">(O)</span>
           </button>
-          <button onclick="toggleGlider()" class="glass-panel px-3 py-2 rounded-xl text-xs text-amber-200 hover:bg-slate-800/80 transition cursor-pointer" title="Deploy or close Linen Glider (Key G)">
+          <button data-action="toggleGlider" class="glass-panel px-3 py-2 rounded-xl text-xs text-amber-200 hover:bg-slate-800/80 transition cursor-pointer" title="Deploy or close Linen Glider (Key G)">
             🪂 Glider <span class="opacity-65">(G)</span>
           </button>
-          <button onclick="toggleAudioMute()" id="hud-mute-btn" class="glass-panel px-3 py-2 rounded-xl text-xs text-slate-100 hover:bg-slate-800/80 transition cursor-pointer">
+          <button data-action="toggleAudioMute" id="hud-mute-btn" class="glass-panel px-3 py-2 rounded-xl text-xs text-slate-100 hover:bg-slate-800/80 transition cursor-pointer">
             🔊 Wind & Music
           </button>
         </div>
 
         <div id="guardian-abilities-bar" class="glass-panel rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-[11px]">
           <span class="text-amber-200/85 font-medium px-1">Guardian Gifts:</span>
-          <button onclick="useGuardianAbility('pulse')" class="px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 border border-amber-300/30 cursor-pointer" title="Guide starlight toward the nearest unfound star (Key 1)">
+          <button data-action="useGuardianAbility" data-action-arg="pulse" class="px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 border border-amber-300/30 cursor-pointer" title="Guide starlight toward the nearest unfound star (Key 1)">
             1 ✦ Starlight Guide
           </button>
-          <button onclick="useGuardianAbility('wind')" class="px-2 py-1 rounded-lg bg-sky-400/20 hover:bg-sky-400/35 text-sky-100 border border-sky-300/30 cursor-pointer" title="Call a sweeping gust across the grass and windmills (Key 2)">
+          <button data-action="useGuardianAbility" data-action-arg="wind" class="px-2 py-1 rounded-lg bg-sky-400/20 hover:bg-sky-400/35 text-sky-100 border border-sky-300/30 cursor-pointer" title="Call a sweeping gust across the grass and windmills (Key 2)">
             2 🍃 Gust Call
           </button>
-          <button onclick="useGuardianAbility('bloom')" class="px-2 py-1 rounded-lg bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-100 border border-emerald-300/30 cursor-pointer" title="Awaken wildflowers around your footsteps (Key 3)">
+          <button data-action="useGuardianAbility" data-action-arg="bloom" class="px-2 py-1 rounded-lg bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-100 border border-emerald-300/30 cursor-pointer" title="Awaken wildflowers around your footsteps (Key 3)">
             3 🌸 Meadow Bloom
           </button>
-          <button onclick="useGuardianAbility('dream')" class="px-2 py-1 rounded-lg bg-purple-400/20 hover:bg-purple-400/35 text-purple-100 border border-purple-300/30 cursor-pointer" title="Ascend to or return from the Guardian's Dream Sanctuary (Key 5)">
+          <button data-action="useGuardianAbility" data-action-arg="dream" class="px-2 py-1 rounded-lg bg-purple-400/20 hover:bg-purple-400/35 text-purple-100 border border-purple-300/30 cursor-pointer" title="Ascend to or return from the Guardian's Dream Sanctuary (Key 5)">
             5 🌙 Dream Gate
           </button>
         </div>
@@ -133,7 +133,7 @@
     <div id="tutorial-banner" class="glass-panel rounded-2xl p-3.5 max-w-md pointer-events-auto self-start my-auto">
       <div class="flex items-center justify-between mb-1.5">
         <span class="text-xs font-semibold uppercase tracking-wider text-amber-200">First Steps on the Sky-Hill</span>
-        <button onclick="dismissTutorial()" class="text-[11px] text-slate-300 hover:text-white cursor-pointer">Hide ✕</button>
+        <button data-action="dismissTutorial" class="text-[11px] text-slate-300 hover:text-white cursor-pointer">Hide ✕</button>
       </div>
       <ul class="text-xs space-y-1 text-slate-200">
         <li id="tut-move">○ Walk through the grass (<strong class="text-amber-200">W A S D</strong> or Left Stick)</li>
@@ -151,7 +151,7 @@
       </div>
 
       <div id="interact-prompt" class="hidden glass-panel px-5 py-2.5 rounded-2xl pointer-events-auto flex items-center gap-3 border border-amber-300/45 cursor-pointer"
-           onclick="triggerInteraction()">
+           data-action="triggerInteraction">
         <span class="w-7 h-7 rounded-lg bg-amber-300 text-slate-900 font-bold text-sm flex items-center justify-center shadow">E</span>
         <div class="text-left">
           <div id="interact-title" class="text-sm font-semibold text-amber-100">Crashed Biplane</div>
@@ -175,7 +175,7 @@
       </p>
       <div class="mt-4 flex items-center justify-between pt-3 border-t border-white/10">
         <span class="text-xs text-sky-200/75">Press <strong class="text-amber-200">E</strong> or Click to continue</span>
-        <button onclick="advanceDialogue()" class="warm-pill px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
+        <button data-action="advanceDialogue" class="warm-pill px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
           Continue →
         </button>
       </div>
@@ -191,7 +191,7 @@
       <button id="touch-btn-run" class="px-4 py-3 rounded-2xl glass-panel text-xs font-semibold text-amber-100">Run</button>
       <button id="touch-btn-jump" class="px-4 py-3 rounded-2xl glass-panel text-xs font-semibold text-sky-100">Jump</button>
       <button id="touch-btn-glider" class="px-4 py-3 rounded-2xl glass-panel text-xs font-semibold text-emerald-100">🪂 Glider</button>
-      <button onclick="triggerInteraction()" class="px-4 py-3 rounded-2xl warm-pill text-xs font-bold">Interact (E)</button>
+      <button data-action="triggerInteraction" class="px-4 py-3 rounded-2xl warm-pill text-xs font-bold">Interact (E)</button>
     </div>
   </div>
 
@@ -199,13 +199,13 @@
   <div id="photo-mode-bar" class="hidden fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
     <div class="glass-panel rounded-2xl px-5 py-3 pointer-events-auto flex flex-wrap items-center gap-3">
       <span class="text-xs font-semibold text-amber-200">📷 Sky-Hill Postcard Mode</span>
-      <button onclick="cycleTimeAndWeather()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs text-sky-200 border border-white/15 cursor-pointer">
+      <button data-action="cycleTimeAndWeather" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs text-sky-200 border border-white/15 cursor-pointer">
         Change Sky Lighting
       </button>
-      <button onclick="capturePostcardScreenshot()" class="warm-pill px-4 py-1.5 rounded-xl text-xs cursor-pointer">
+      <button data-action="capturePostcardScreenshot" class="warm-pill px-4 py-1.5 rounded-xl text-xs cursor-pointer">
         Save Postcard PNG
       </button>
-      <button onclick="togglePhotoMode()" class="px-3 py-1.5 rounded-xl bg-rose-900/60 text-xs text-rose-100 border border-rose-300/30 cursor-pointer">
+      <button data-action="togglePhotoMode" class="px-3 py-1.5 rounded-xl bg-rose-900/60 text-xs text-rose-100 border border-rose-300/30 cursor-pointer">
         Exit Photo Mode (Esc)
       </button>
     </div>
@@ -216,20 +216,20 @@
     <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 p-4 sm:p-5 border-b border-white/10 bg-slate-900/50">
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="switchPauseTab('journal')" id="tab-btn-journal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400/25 text-amber-200 border border-amber-300/40 cursor-pointer">
+          <button data-action="switchPauseTab" data-action-arg="journal" id="tab-btn-journal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400/25 text-amber-200 border border-amber-300/40 cursor-pointer">
             ★ Ten Stars & Quests
           </button>
-          <button onclick="switchPauseTab('memories')" id="tab-btn-memories" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 border border-white/10 cursor-pointer">
+          <button data-action="switchPauseTab" data-action-arg="memories" id="tab-btn-memories" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 border border-white/10 cursor-pointer">
             🌙 Guardian Memories (10)
           </button>
-          <button onclick="switchPauseTab('map')" id="tab-btn-map" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 border border-white/10 cursor-pointer">
+          <button data-action="switchPauseTab" data-action-arg="map" id="tab-btn-map" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 border border-white/10 cursor-pointer">
             🧭 Cloud-Sea Compass & Fast Travel (10 Regions)
           </button>
-          <button onclick="switchPauseTab('settings')" id="tab-btn-settings" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 border border-white/10 cursor-pointer">
+          <button data-action="switchPauseTab" data-action-arg="settings" id="tab-btn-settings" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 text-slate-200 border border-white/10 cursor-pointer">
             ⚙️ Settings & Save
           </button>
         </div>
-        <button onclick="resumeGame()" class="warm-pill px-4 py-2 rounded-xl text-xs cursor-pointer">
+        <button data-action="resumeGame" class="warm-pill px-4 py-2 rounded-xl text-xs cursor-pointer">
           Resume Game (Esc)
         </button>
       </div>
@@ -242,10 +242,10 @@
               <p class="text-xs text-slate-300">Each discovery lights a star and deepens your friendship with the hilltop and its inhabitants.</p>
             </div>
             <div class="flex gap-2">
-              <button onclick="saveGameProgress()" class="px-3.5 py-2 rounded-xl bg-emerald-800/60 hover:bg-emerald-700/70 border border-emerald-300/30 text-xs text-emerald-100 cursor-pointer">
+              <button data-action="saveGameProgress" class="px-3.5 py-2 rounded-xl bg-emerald-800/60 hover:bg-emerald-700/70 border border-emerald-300/30 text-xs text-emerald-100 cursor-pointer">
                 💾 Save Journey
               </button>
-              <button onclick="returnToSummit()" class="px-3.5 py-2 rounded-xl bg-sky-800/60 hover:bg-sky-700/70 border border-sky-300/30 text-xs text-sky-100 cursor-pointer">
+              <button data-action="returnToSummit" class="px-3.5 py-2 rounded-xl bg-sky-800/60 hover:bg-sky-700/70 border border-sky-300/30 text-xs text-sky-100 cursor-pointer">
                 🏔️ Return to Hill Summit
               </button>
             </div>
@@ -273,7 +273,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">1. The Sunlit Hilltop</div>
                 <p class="text-xs text-slate-300 mt-1">Home to the Sleeping Guardian, the crashed biplane, the fox, the rose under glass, and the ten original stars.</p>
               </div>
-              <button onclick="fastTravelToRegion('hilltop')" class="mt-3 px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="hilltop" class="mt-3 px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 text-xs font-semibold cursor-pointer">
                 Travel to Sunlit Hilltop →
               </button>
             </div>
@@ -284,7 +284,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">2. The Whispering Forest</div>
                 <p class="text-xs text-slate-300 mt-1">Luminous emerald groves where ancient trees whisper memories and the Tapir's lost dream drifts.</p>
               </div>
-              <button onclick="fastTravelToRegion('forest')" class="mt-3 px-3 py-2 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="forest" class="mt-3 px-3 py-2 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-100 text-xs font-semibold cursor-pointer">
                 Travel to Whispering Forest →
               </button>
             </div>
@@ -295,7 +295,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">3. The Windmill Valley</div>
                 <p class="text-xs text-slate-300 mt-1">Three timber-and-stone windmills whose cloth sails steady the cloud currents in Chapter 2.</p>
               </div>
-              <button onclick="fastTravelToRegion('windmills')" class="mt-3 px-3 py-2 rounded-xl bg-sky-400/20 hover:bg-sky-400/35 text-sky-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="windmills" class="mt-3 px-3 py-2 rounded-xl bg-sky-400/20 hover:bg-sky-400/35 text-sky-100 text-xs font-semibold cursor-pointer">
                 Travel to Windmill Valley →
               </button>
             </div>
@@ -306,7 +306,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">4. The Broken Observatory</div>
                 <p class="text-xs text-slate-300 mt-1">Align the brass armillary rings and peer through the telescope to remember the Guardian's makers.</p>
               </div>
-              <button onclick="fastTravelToRegion('observatory')" class="mt-3 px-3 py-2 rounded-xl bg-indigo-400/20 hover:bg-indigo-400/35 text-indigo-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="observatory" class="mt-3 px-3 py-2 rounded-xl bg-indigo-400/20 hover:bg-indigo-400/35 text-indigo-100 text-xs font-semibold cursor-pointer">
                 Travel to Observatory →
               </button>
             </div>
@@ -317,7 +317,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">5. Cloud Village & Ruins</div>
                 <p class="text-xs text-slate-300 mt-1">Meet Lina and Soren by the lantern pavilion, and inspect the carved Mural of Ten Stars.</p>
               </div>
-              <button onclick="fastTravelToRegion('village')" class="mt-3 px-3 py-2 rounded-xl bg-rose-400/20 hover:bg-rose-400/35 text-rose-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="village" class="mt-3 px-3 py-2 rounded-xl bg-rose-400/20 hover:bg-rose-400/35 text-rose-100 text-xs font-semibold cursor-pointer">
                 Travel to Cloud Village →
               </button>
             </div>
@@ -328,7 +328,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">6. Starfall Lighthouse</div>
                 <p class="text-xs text-slate-300 mt-1">A stone spiral beacon casting a rotating golden ray across the clouds, with the Sky-Keeper's astrolabe.</p>
               </div>
-              <button onclick="fastTravelToRegion('lighthouse')" class="mt-3 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="lighthouse" class="mt-3 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-100 text-xs font-semibold cursor-pointer">
                 Travel to Lighthouse →
               </button>
             </div>
@@ -339,7 +339,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">7. Glass Conservatory</div>
                 <p class="text-xs text-slate-300 mt-1">Arched iron greenhouse with blooming cloud lotuses, botanical notes, and water fountain pool.</p>
               </div>
-              <button onclick="fastTravelToRegion('conservatory')" class="mt-3 px-3 py-2 rounded-xl bg-teal-400/20 hover:bg-teal-400/35 text-teal-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="conservatory" class="mt-3 px-3 py-2 rounded-xl bg-teal-400/20 hover:bg-teal-400/35 text-teal-100 text-xs font-semibold cursor-pointer">
                 Travel to Conservatory →
               </button>
             </div>
@@ -350,7 +350,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">8. Sky-Barge Docks</div>
                 <p class="text-xs text-slate-300 mt-1">Timber boardwalk over the cloud abyss, mooring the Celestial Skiff 'Zephyr' and the horn gramophone.</p>
               </div>
-              <button onclick="fastTravelToRegion('docks')" class="mt-3 px-3 py-2 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/35 text-cyan-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="docks" class="mt-3 px-3 py-2 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/35 text-cyan-100 text-xs font-semibold cursor-pointer">
                 Travel to Sky-Docks →
               </button>
             </div>
@@ -361,7 +361,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">9. Hermit's Cherry Pagoda</div>
                 <p class="text-xs text-slate-300 mt-1">Three-tiered vermilion pagoda, weeping cherry trees, hot jasmine tea, and resonant bronze singing bowl.</p>
               </div>
-              <button onclick="fastTravelToRegion('pagoda')" class="mt-3 px-3 py-2 rounded-xl bg-pink-400/20 hover:bg-pink-400/35 text-pink-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="pagoda" class="mt-3 px-3 py-2 rounded-xl bg-pink-400/20 hover:bg-pink-400/35 text-pink-100 text-xs font-semibold cursor-pointer">
                 Travel to Pagoda Grove →
               </button>
             </div>
@@ -372,7 +372,7 @@
                 <div class="serif-title text-xl font-bold text-white mt-0.5">10. Guardian’s Dream World</div>
                 <p class="text-xs text-slate-300 mt-1">A peaceful celestial realm of golden astrolabe rings at Y=42 where you decide the Guardian's fate.</p>
               </div>
-              <button onclick="fastTravelToRegion('dream')" class="mt-3 px-3 py-2 rounded-xl bg-purple-400/20 hover:bg-purple-400/35 text-purple-100 text-xs font-semibold cursor-pointer">
+              <button data-action="fastTravelToRegion" data-action-arg="dream" class="mt-3 px-3 py-2 rounded-xl bg-purple-400/20 hover:bg-purple-400/35 text-purple-100 text-xs font-semibold cursor-pointer">
                 Enter Dream Sanctuary →
               </button>
             </div>
@@ -388,16 +388,16 @@
                 <div class="flex gap-2">
                   <input id="pause-name-input" type="text" maxlength="24" value="Aria"
                          class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-white/20 text-xs text-white select-text" />
-                  <button onclick="updatePlayerName()" class="px-3 py-1.5 rounded-xl bg-amber-400/25 text-amber-100 text-xs font-semibold cursor-pointer">Update</button>
+                  <button data-action="updatePlayerName" class="px-3 py-1.5 rounded-xl bg-amber-400/25 text-amber-100 text-xs font-semibold cursor-pointer">Update</button>
                 </div>
               </div>
               <div>
                 <label class="block text-xs text-slate-300 mb-1">Graphics Quality Preset (Shader Grass & Volumetric Clouds)</label>
                 <div class="grid grid-cols-4 gap-1.5" id="quality-preset-buttons">
-                  <button id="quality-btn-low" onclick="applyQualityPreset('low')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Low</button>
-                  <button id="quality-btn-medium" onclick="applyQualityPreset('medium')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Medium</button>
-                  <button id="quality-btn-high" onclick="applyQualityPreset('high')" class="px-2.5 py-1.5 rounded-lg bg-amber-400/25 border border-amber-300/40 text-xs text-amber-100 cursor-pointer">High</button>
-                  <button id="quality-btn-ultra" onclick="applyQualityPreset('ultra')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Ultra</button>
+                  <button id="quality-btn-low" data-action="applyQualityPreset" data-action-arg="low" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Low</button>
+                  <button id="quality-btn-medium" data-action="applyQualityPreset" data-action-arg="medium" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Medium</button>
+                  <button id="quality-btn-high" data-action="applyQualityPreset" data-action-arg="high" class="px-2.5 py-1.5 rounded-lg bg-amber-400/25 border border-amber-300/40 text-xs text-amber-100 cursor-pointer">High</button>
+                  <button id="quality-btn-ultra" data-action="applyQualityPreset" data-action-arg="ultra" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Ultra</button>
                 </div>
               </div>
             </div>
@@ -409,26 +409,26 @@
                   <span>Look Sensitivity</span>
                   <span id="sens-val-label">1.0x</span>
                 </label>
-                <input id="setting-sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1.0" onchange="updateSettingsFromUI()" class="w-full accent-amber-400" />
+                <input id="setting-sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1.0" data-action="updateSettingsFromUI" class="w-full accent-amber-400" />
               </div>
               <div>
                 <label class="flex justify-between text-xs text-slate-300">
                   <span>Field of View (FOV)</span>
                   <span id="fov-val-label">58°</span>
                 </label>
-                <input id="setting-fov" type="range" min="50" max="90" step="1" value="58" onchange="updateSettingsFromUI()" class="w-full accent-amber-400" />
+                <input id="setting-fov" type="range" min="50" max="90" step="1" value="58" data-action="updateSettingsFromUI" class="w-full accent-amber-400" />
               </div>
               <div class="flex flex-wrap gap-4 pt-1 text-xs text-slate-200">
                 <label class="flex items-center gap-2 cursor-pointer">
-                  <input id="setting-invert-y" type="checkbox" onchange="updateSettingsFromUI()" class="accent-amber-400" />
+                  <input id="setting-invert-y" type="checkbox" data-action="updateSettingsFromUI" class="accent-amber-400" />
                   Invert Y-Axis
                 </label>
                 <label class="flex items-center gap-2 cursor-pointer">
-                  <input id="setting-reduced-motion" type="checkbox" onchange="updateSettingsFromUI()" class="accent-amber-400" />
+                  <input id="setting-reduced-motion" type="checkbox" data-action="updateSettingsFromUI" class="accent-amber-400" />
                   Reduce Head-Bob
                 </label>
                 <label class="flex items-center gap-2 cursor-pointer">
-                  <input id="setting-touch-ui" type="checkbox" onchange="updateSettingsFromUI()" class="accent-amber-400" />
+                  <input id="setting-touch-ui" type="checkbox" data-action="updateSettingsFromUI" class="accent-amber-400" />
                   Show Touch Controls
                 </label>
               </div>
@@ -448,19 +448,19 @@
         The ancient robot remembers why it slept when its makers sailed beyond the horizon. Now that you have lit the stars and restored the cloud bridges, it turns its warm golden gaze to you.
       </p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left pt-2">
-        <button onclick="selectGameEnding('A')" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-amber-300/35 transition cursor-pointer">
+        <button data-action="selectGameEnding" data-action-arg="A" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-amber-300/35 transition cursor-pointer">
           <div class="serif-title text-lg font-bold text-amber-200">Ending A: The Guardian Stays</div>
           <p class="text-xs text-slate-300 mt-1">Remain atop the sunlit hill as protector of the fox, the rose, and every traveler who crosses the clouds.</p>
         </button>
-        <button onclick="selectGameEnding('B')" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-sky-300/35 transition cursor-pointer">
+        <button data-action="selectGameEnding" data-action-arg="B" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-sky-300/35 transition cursor-pointer">
           <div class="serif-title text-lg font-bold text-sky-200">Ending B: The Guardian Travels</div>
           <p class="text-xs text-slate-300 mt-1">Weave new cloud-bridges across the horizon and set out gently in search of the long-lost makers.</p>
         </button>
-        <button onclick="selectGameEnding('C')" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-emerald-300/35 transition cursor-pointer">
+        <button data-action="selectGameEnding" data-action-arg="C" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-emerald-300/35 transition cursor-pointer">
           <div class="serif-title text-lg font-bold text-emerald-200">Ending C: Become the Living Garden</div>
           <p class="text-xs text-slate-300 mt-1">Share its ancient core with the soil so thousands of luminous flowers and trees bloom forever across every island.</p>
         </button>
-        <button onclick="selectGameEnding('D')" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-purple-300/35 transition cursor-pointer">
+        <button data-action="selectGameEnding" data-action-arg="D" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-purple-300/35 transition cursor-pointer">
           <div class="serif-title text-lg font-bold text-purple-200">Ending D: Wait Differently Together</div>
           <p class="text-xs text-slate-300 mt-1">Never sleep in sorrow again; stay awake tending the windmills, chimes, and dreams alongside you.</p>
         </button>
@@ -476,13 +476,13 @@
           <h3 id="concept-title" class="serif-title text-2xl font-bold text-amber-100">Built-In Generative Concept & 3D Reference Studio</h3>
           <p class="text-xs text-slate-300">Inspect hand-painted concept plates and procedural 3D model sheets for the world.</p>
         </div>
-        <button onclick="closeConceptStudioModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-200 cursor-pointer">Close ✕</button>
+        <button data-action="closeConceptStudioModal" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-200 cursor-pointer">Close ✕</button>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button onclick="onChangeConceptSubject('guardian')" class="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-100 text-xs border border-amber-300/30 cursor-pointer">Guardian & Red Ribbon</button>
-        <button onclick="onChangeConceptSubject('clouds')" class="px-3 py-1.5 rounded-xl bg-sky-400/20 text-sky-100 text-xs border border-sky-300/30 cursor-pointer">Volumetric Cumulus Sea</button>
-        <button onclick="onChangeConceptSubject('secrets')" class="px-3 py-1.5 rounded-xl bg-emerald-400/20 text-emerald-100 text-xs border border-emerald-300/30 cursor-pointer">Fox, Rose & Biplane</button>
-        <button onclick="onChangeConceptSubject('islands')" class="px-3 py-1.5 rounded-xl bg-purple-400/20 text-purple-100 text-xs border border-purple-300/30 cursor-pointer">Horizon Viaduct & Islands</button>
+        <button data-action="onChangeConceptSubject" data-action-arg="guardian" class="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-100 text-xs border border-amber-300/30 cursor-pointer">Guardian & Red Ribbon</button>
+        <button data-action="onChangeConceptSubject" data-action-arg="clouds" class="px-3 py-1.5 rounded-xl bg-sky-400/20 text-sky-100 text-xs border border-sky-300/30 cursor-pointer">Volumetric Cumulus Sea</button>
+        <button data-action="onChangeConceptSubject" data-action-arg="secrets" class="px-3 py-1.5 rounded-xl bg-emerald-400/20 text-emerald-100 text-xs border border-emerald-300/30 cursor-pointer">Fox, Rose & Biplane</button>
+        <button data-action="onChangeConceptSubject" data-action-arg="islands" class="px-3 py-1.5 rounded-xl bg-purple-400/20 text-purple-100 text-xs border border-purple-300/30 cursor-pointer">Horizon Viaduct & Islands</button>
       </div>
       <canvas id="concept-art-canvas" width="600" height="300" class="w-full rounded-2xl border border-white/15 bg-slate-900"></canvas>
       <p id="concept-art-caption" class="text-xs text-sky-100/85 italic">
@@ -501,7 +501,7 @@
       <p class="text-xs text-amber-200/90">
         Featuring custom GLSL GPU V-tuft grass shaders with cloud shadows, 3D FBM volumetric cumulus clouds, arched masonry sky-viaducts, distant floating sanctuary archipelagos, and procedural Web Audio synthesis.
       </p>
-      <button onclick="toggleCreditsModal()" class="warm-pill px-5 py-2 rounded-xl text-xs cursor-pointer mt-2">Close</button>
+      <button data-action="toggleCreditsModal" class="warm-pill px-5 py-2 rounded-xl text-xs cursor-pointer mt-2">Close</button>
     </div>
   </div>
 

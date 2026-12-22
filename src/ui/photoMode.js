@@ -28,8 +28,8 @@ export function capturePostcardScreenshot(renderer, scene, camera, canvas, compo
   showToast('📷 Saved Sky-Hill Postcard PNG!');
 }
 
-export function cycleTimeAndWeather(sunLight) {
-  STATE.weatherIndex = (STATE.weatherIndex + 1) % WEATHER_PRESETS.length;
+export function applyWeatherPreset(index, sunLight, notify = true) {
+  STATE.weatherIndex = ((index % WEATHER_PRESETS.length) + WEATHER_PRESETS.length) % WEATHER_PRESETS.length;
   const p = WEATHER_PRESETS[STATE.weatherIndex];
   skyDomeUniforms.uTopColor.value.setHex(p.top);
   skyDomeUniforms.uMidColor.value.setHex(p.mid);
@@ -42,7 +42,11 @@ export function cycleTimeAndWeather(sunLight) {
   if (sunLight) sunLight.intensity = p.sunInt;
   const btn = document.getElementById('hud-weather-btn');
   if (btn) btn.textContent = p.name;
-  showToast(`Sky changed to ${p.name}`);
+  if (notify) showToast(`Sky changed to ${p.name}`);
+}
+
+export function cycleTimeAndWeather(sunLight) {
+  applyWeatherPreset(STATE.weatherIndex + 1, sunLight);
 }
 
 export function toggleCreditsModal() {
